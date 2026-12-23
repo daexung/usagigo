@@ -16,6 +16,7 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const examplesDir = path.join(__dirname, '..', 'examples');
+const v10Dir = path.join(__dirname, 'v1.0');
 
 test('basic arithmetic (!, ~, space multiplication, variable addition 하!하하~)', () => {
   const code = [
@@ -94,40 +95,131 @@ test('steppable UsagiVM debugger steps accurately across jumps', () => {
   assert.deepEqual(visited, [2, 3, 4, 5, 6, 3, 4, 5]);
 });
 
-test('all examples run and produce identical output across KO, JA, EN, and one-liner mode', () => {
-  const countdown = fs.readFileSync(path.join(examplesDir, 'countdown.usagi'), 'utf8');
-  assert.equal(runUsagi(countdown).output, '5\n4\n3\n2\n1\n');
-  assert.equal(runUsagi(convertCode(countdown, 'ja')).output, '5\n4\n3\n2\n1\n');
-  assert.equal(runUsagi(convertCode(countdown, 'en')).output, '5\n4\n3\n2\n1\n');
-  assert.equal(runUsagi(toOneLiner(countdown)).output, '5\n4\n3\n2\n1\n');
+const PYRAMID = '    *\n   ***\n  *****\n *******\n*********\n';
+const GUGUDAN = [2, 3, 4, 5, 6, 7, 8, 9]
+  .map(a => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(b => `${a} * ${b} = ${a * b}\n`).join('')).join('\n');
 
-  const fib = fs.readFileSync(path.join(examplesDir, 'fibonacci.usagi'), 'utf8');
-  assert.equal(runUsagi(fib).output, '1 1 2 3 5 8 13 21 34 55\n');
-  assert.equal(runUsagi(convertCode(fib, 'ja')).output, '1 1 2 3 5 8 13 21 34 55\n');
-  assert.equal(runUsagi(convertCode(fib, 'en')).output, '1 1 2 3 5 8 13 21 34 55\n');
+function checkEverywhere(code, stdin, expected, name) {
+  for (const lang of ['ko', 'ja', 'en']) {
+    const converted = convertCode(code, lang);
+    assert.equal(runUsagi(converted, stdin).output, expected, `${name} ${lang}`);
+    assert.equal(runUsagi(toOneLiner(converted), stdin).output, expected, `${name} ${lang} one-liner`);
+    assert.equal(convertCode(converted, 'ko'), convertCode(code, 'ko'), `${name} ${lang} and back`);
+  }
+}
 
-  const pyramid = fs.readFileSync(path.join(examplesDir, 'pyramid.usagi'), 'utf8');
-  const expectedPyramid = [
-    '    *',
-    '   ***',
-    '  *****',
-    ' *******',
-    '*********',
-    ''
-  ].join('\n');
-  assert.equal(runUsagi(pyramid).output, expectedPyramid);
-  assert.equal(runUsagi(convertCode(pyramid, 'ja')).output, expectedPyramid);
-  assert.equal(runUsagi(convertCode(pyramid, 'en')).output, expectedPyramid);
+test('all examples produce identical output across KO, JA, EN, and one-liner mode', () => {
+  const expected = {
+    countdown: '5\n4\n3\n2\n1\n끝!',
+    factorial: '120',
+    fibonacci: '1 1 2 3 5 8 13 21 34 55\n',
+    function: '3은 0이 아니다\n0은 0이다\n',
+    gugudan: `${GUGUDAN}\n`,
+    helloworld: 'Hello, World!',
+    pyramid: PYRAMID
+  };
+  const names = fs.readdirSync(examplesDir).map(f => path.basename(f, '.usagi')).sort();
+  assert.deepEqual(names, Object.keys(expected));
+  for (const name of names) {
+    const code = fs.readFileSync(path.join(examplesDir, `${name}.usagi`), 'utf8');
+    assert.equal(runUsagi(code, '5').output, expected[name], name);
+    checkEverywhere(code, '5', expected[name], name);
+  }
+});
 
-  const fact = fs.readFileSync(path.join(examplesDir, 'factorial.usagi'), 'utf8');
-  assert.equal(runUsagi(fact, '5').output, '120');
-  assert.equal(runUsagi(fact, '0').output, '1');
-  assert.equal(runUsagi(convertCode(fact, 'en'), '6').output, '720');
+test('v1.0 programs, which read variables as 하, still work', () => {
+  const expected = {
+    countdown: '5\n4\n3\n2\n1\n',
+    factorial: '120',
+    fibonacci: '1 1 2 3 5 8 13 21 34 55\n',
+    gugudan: GUGUDAN,
+    helloworld: 'Hello, World',
+    pyramid: PYRAMID
+  };
+  for (const [name, output] of Object.entries(expected)) {
+    const code = fs.readFileSync(path.join(v10Dir, `${name}.usagi`), 'utf8');
+    const actual = runUsagi(code, '5').output;
+    assert.ok(name === 'helloworld' ? actual.startsWith(output) : actual === output, name);
+    checkEverywhere(code, '5', actual, name);
+    assert.doesNotMatch(convertCode(code, 'ko').replace(/#.*/g, ''), /(?<!야)하(?!아\?)/, name);
+  }
+});
 
-  const gugudan = fs.readFileSync(path.join(examplesDir, 'gugudan.usagi'), 'utf8');
-  const guguOut = runUsagi(gugudan).output;
-  assert.ok(guguOut.startsWith('2 * 1 = 2\n2 * 2 = 4\n'));
-  assert.ok(guguOut.trimEnd().endsWith('9 * 9 = 81'));
+test('variables are read with the name they are assigned to', () => {
+  const run = body => runUsagi(`쯔쯔 우라우라\n푸루 !!!\n푸루루 !!!!\n${body}\n뿌릿`).output;
+  assert.equal(run('야하 푸루푸루루'), '7');
+  assert.equal(run('야하 푸루 푸루루'), '12');
+  assert.equal(run('야하 푸루푸루!~~'), '5');
+  assert.equal(run('푸루[푸루푸루루] !!\n야하 [!!!!!!!]'), '2');
+  assert.equal(run('야하 PURU!プルル하'), '11');
+});
+
+const program = (...lines) => ['쯔쯔 우라우라', ...lines, '뿌릿'].join('\n');
+
+test('text output keeps symbols, comment marks and separators inside quotes', () => {
+  const code = program('우~라~ "a; b # c // d ！\\n\\"q\\" \\\\n" # note', 'ウ〜ラ〜 “こんにちは！”', 'U~RA~ ""');
+  const expected = 'a; b # c // d ！\n"q" \\nこんにちは！';
+  assert.equal(runUsagi(code).output, expected);
+  checkEverywhere(code, '', expected, 'text');
+  assert.ok(!isOneLiner('우~라~ "a;b"'));
+});
+
+test('loops repeat until zero, nest, and can be left early', () => {
+  assert.equal(runUsagi(program('푸루야 푸루?', '야하 !', '후운~', '야하 !!')).output, '2');
+  const nested = program('푸루 !!!', '푸루야 푸루?', '푸루루 !!', '푸루야 푸루루?', '야하 푸루', '푸루루 푸루루~', '후운~', '푸루 푸루~', '후운~');
+  assert.equal(runUsagi(nested).output, '332211');
+  const early = program('푸루야 !?', '푸루야 !?', '우깃!!', '후운~', '푸루 푸루!', '후웅 푸루~~~? 우깃!!', '후운~', '야하 푸루');
+  assert.equal(runUsagi(early).output, '3');
+  checkEverywhere(early, '', '3', 'break');
+});
+
+test('하아?하아? runs only when the command above did not', () => {
+  const code = program('푸루 하아?', '후웅 푸루? 우~라~ "0"', '', '# note', '하아?하아? 후웅 푸루~? 우~라~ "1"', '하아?하아? 우~라~ "many"', '우~라~ "."');
+  for (const [stdin, expected] of [['0', '0.'], ['1', '1.'], ['7', 'many.']]) checkEverywhere(code, stdin, expected, 'else');
+  const twice = program('후웅 ? 후웅 !? 야하 !', '하아?하아? 야하 !!');
+  assert.equal(runUsagi(twice).output, '2');
+  const call = program('먀아', '야하 !', '하!', '후웅 ? 우라!', '하아?하아? 야하 !!', '야하 !!!');
+  assert.equal(runUsagi(call).output, '13');
+});
+
+test('functions can be called before their definition, call each other and return early', () => {
+  const code = program(
+    '푸루 하아?', '푸루루 !', '우라우라!', '야하 푸루루', '뿌릿',
+    '먀아아', '후웅 푸루? 하!', '푸루루 푸루 푸루루', '푸루 푸루~', '우라!', '하!',
+    '먀아', '우라우라!', '하!'
+  );
+  checkEverywhere(code, '5', '120', 'recursion');
+  assert.equal(runUsagi(program('먀아', '야하 !', '하!', '야하 !!')).output, '2');
+  assert.throws(() => runUsagi(program('먀아', '우라!', '하!', '우라!')), err => err.kind === 'loop');
+});
+
+test('the debugger follows loops and calls line by line', () => {
+  const vm = new UsagiVM(program('먀아', '푸루 푸루~', '하!', '푸루 !', '푸루야 푸루?', '우라!', '후운~'));
+  const visited = [];
+  while (!vm.halted) visited.push(vm.step().executedLine);
+  assert.deepEqual(visited, [2, 5, 6, 7, 3, 4, 8, 6, 9]);
+});
+
+test('unpaired or misplaced blocks are explained at the right line', () => {
+  const cases = [
+    [['푸루야 푸루?', '야하 !'], 'unclosed', 2, /푸루야/], [['먀아아', '야하 !'], 'unclosed', 2, /^먀아아/],
+    [['야하 !', '후운~'], 'noOpen', 3, /^후운~/], [['하!'], 'noOpen', 2, /^하!/], [['후웅 ? 하!'], 'noOpen', 2],
+    [['먀아', '푸루야 !?', '하!', '후운~'], 'noOpen', 4], [['우깃!!'], 'noLoop', 2], [['푸루야 푸루'], 'while', 2],
+    [['푸루야 ?'], 'while', 2], [['푸루야 푸루? 야하 !'], 'while', 2], [['하아?하아? 야하 !'], 'noIf', 2],
+    [['후웅 푸루? 야하 !', '하아?하아? 야하 !', '하아?하아? 야하 !'], 'noIf', 4], [['후웅 푸루? 푸루야 !?'], 'inline', 2],
+    [['푸루야 !?', '먀아', '하!', '후운~'], 'nested', 3], [['먀아', '하!', '먀아', '하!'], 'defined', 4], [['우라우라!'], 'noFunc', 2, /^우라우라!/],
+    [['우~라~ 안녕'], 'text', 2], [['우~라~ "안녕'], 'text', 2], [['우~라~ "a" "b"'], 'text', 2], [['우~라~'], 'text', 2],
+    [['후웅 푸루?', '하아?하아? 야하 !'], 'then', 2], [['푸루 !', '하아?하아?'], 'then', 3]
+  ];
+  for (const [lines, reason, line, hint = /./] of cases) {
+    for (const lang of ['ko', 'ja', 'en']) {
+      assert.throws(() => runUsagi(convertCode(program(...lines), lang)), (err) => {
+        assert.deepEqual([err.reason, err.line], [reason, line], `${lang} ${lines}`);
+        if (lang === 'ko') assert.match(err.hint, hint);
+        return err instanceof UsagiError;
+      });
+    }
+  }
 });
 
 test('text-to-Usagi generator supports multilingual text and emojis across dialects', () => {
@@ -182,7 +274,7 @@ test('full-width symbols from Japanese IMEs are accepted', () => {
 });
 
 test('one-liners survive a final newline, comments and conversion', () => {
-  const src = fs.readFileSync(path.join(examplesDir, 'countdown.usagi'), 'utf8');
+  const src = fs.readFileSync(path.join(v10Dir, 'countdown.usagi'), 'utf8');
   const packed = toOneLiner(src) + ' # a; b\n';
   assert.ok(isOneLiner(packed));
   assert.equal(runUsagi(packed).output, '5\n4\n3\n2\n1\n');

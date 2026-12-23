@@ -30,6 +30,7 @@
       --tok-print: #a34400;
       --tok-assign: #1660a5;
       --tok-var: #5a3fb0;
+      --tok-text: #2f6b2a;
       --display: 'Jua', 'Hiragino Maru Gothic ProN', 'Noto Sans KR', sans-serif;
       --body: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Hiragino Sans', sans-serif;
       --mono: 'Nanum Gothic Coding', D2Coding, Menlo, Consolas, monospace;
@@ -51,6 +52,7 @@
         --tok-print: #ffb35c;
         --tok-assign: #8cc8ff;
         --tok-var: #c5b3ff;
+        --tok-text: #9ed98f;
       }
     }
 
@@ -142,7 +144,7 @@
     .is-active { background: var(--active-line); color: var(--text); }
     .is-error { background: var(--error-bg); color: var(--error); }
     .t-edge { color: var(--tok-edge); } .t-flow { color: var(--tok-flow); } .t-print { color: var(--tok-print); }
-    .t-assign { color: var(--tok-assign); } .t-var { color: var(--tok-var); } .t-note { color: var(--muted); }
+    .t-assign { color: var(--tok-assign); } .t-var { color: var(--tok-var); } .t-note { color: var(--muted); } .t-text { color: var(--tok-text); }
 
     .controls { display: grid; gap: 10px; padding: 14px 16px 16px; }
     .controls label { display: flex; align-items: center; gap: 10px; font-size: 15px; }
@@ -314,6 +316,7 @@
                 <button type="button" class="chip" data-example="gugudan" data-t="ex_gugudan">구구단</button>
                 <button type="button" class="chip" data-example="factorial" data-t="ex_factorial">팩토리얼</button>
                 <button type="button" class="chip" data-example="countdown" data-t="ex_countdown">카운트다운</button>
+                <button type="button" class="chip" data-example="function" data-t="ex_function">함수</button>
                 <button type="button" class="chip" data-example="hello">Hello</button>
                 <button type="button" class="chip" data-example="chiikawa" data-t="ex_chiikawa">인사</button>
               </div>
@@ -350,29 +353,36 @@
           </tr>
           <tr>
             <td data-t="r1">수식 연산</td>
-            <td colspan="3" data-t-html="ops">! (+1) &nbsp; ~ (-1) &nbsp; 공백 (× 곱하기) &nbsp; 하!하하~ (변수 덧셈)</td>
-            <td data-t-html="n1"><code>!! !!!</code> = 6, <code>하!하하~</code> = 하 + 하하, <code>하 ~</code> = -하</td>
+            <td colspan="3" data-t-html="ops">! (+1) &nbsp; ~ (-1) &nbsp; 붙여 쓰면 더하기 &nbsp; 띄어 쓰면 곱하기</td>
+            <td data-t-html="n1"><code>!! !!!</code> = 6, <code>푸루푸루루</code> = 푸루 + 푸루루, <code>푸루 ~</code> = -푸루</td>
           </tr>
           <tr>
             <td data-t="r2">변수 / 배열 대입</td>
-            <td>푸루 !!! / 푸루[하] !</td>
-            <td>プル !!! / プル[ハ] !</td>
-            <td>PURU !!! / PURU[HA] !</td>
+            <td>푸루 !!! / 푸루[푸루] !</td>
+            <td>プル !!! / プル[プル] !</td>
+            <td>PURU !!! / PURU[PURU] !</td>
             <td data-t-html="n2"><code>루</code> 개수번째 변수 저장 · <code>[식]</code>으로 동적 배열 인덱싱!</td>
           </tr>
           <tr>
             <td data-t="r3">변수 / 배열 참조</td>
-            <td>하, 하하 / [식]</td>
-            <td>ハ, ハハ / [式]</td>
-            <td>HA, HAHA / [expr]</td>
-            <td data-t-html="n3"><code>하</code>=1번, <code>하하</code>=2번, <code>[!!!!!]</code>=5번 메모리 값</td>
+            <td>푸루, 푸루루 / [식]</td>
+            <td>プル, プルル / [式]</td>
+            <td>PURU, PURURU / [expr]</td>
+            <td data-t-html="n3"><code>푸루</code>=1번, <code>푸루루</code>=2번, <code>[!!!!!]</code>=5번 메모리 값</td>
           </tr>
           <tr>
             <td data-t="r4">숫자 / 글자 출력</td>
-            <td>야하 하 / 이~ 하</td>
-            <td>ヤハ ハ / イ〜 ハ</td>
-            <td>YAHA HA / II~ HA</td>
+            <td>야하 푸루 / 이~ 푸루</td>
+            <td>ヤハ プル / イ〜 プル</td>
+            <td>YAHA PURU / II~ PURU</td>
             <td data-t-html="n4">인라인 출력 (<code>이~</code> 뒤에 식이 없거나 0이면 줄바꿈 <code>\n</code>)</td>
+          </tr>
+          <tr>
+            <td data-t="r8">문장 출력</td>
+            <td>우~라~ "안녕"</td>
+            <td>ウ〜ラ〜 "やあ"</td>
+            <td>U~RA~ "Hi"</td>
+            <td data-t-html="n8">큰따옴표 안의 글자를 그대로 출력 (<code>\n</code>은 줄바꿈)</td>
           </tr>
           <tr>
             <td data-t="r5">숫자 입력</td>
@@ -383,10 +393,31 @@
           </tr>
           <tr>
             <td data-t="r6">조건문 / 점프</td>
-            <td>후웅 하? 뿌릿 / 우나 !!!</td>
-            <td>フゥン ハ? プリッ / ウナ !!!</td>
-            <td>FUUN HA? PURIT / UNA !!!</td>
+            <td>후웅 푸루? 뿌릿 / 우나 !!!</td>
+            <td>フゥン プル? プリッ / ウナ !!!</td>
+            <td>FUUN PURU? PURIT / UNA !!!</td>
             <td data-t-html="n6">조건식이 0이면 실행 / 1-기반 줄 번호로 이동</td>
+          </tr>
+          <tr>
+            <td data-t="r9">아니면</td>
+            <td>하아?하아? 야하 !</td>
+            <td>ハァ?ハァ? ヤハ !</td>
+            <td>HAA?HAA? YAHA !</td>
+            <td data-t-html="n9">바로 위 <code>후웅</code>의 명령이 실행되지 않았을 때 실행</td>
+          </tr>
+          <tr>
+            <td data-t="r10">반복문</td>
+            <td>푸루야 푸루? … 후운~</td>
+            <td>プルヤ プル? … フーン〜</td>
+            <td>PURUYA PURU? … HUUN~</td>
+            <td data-t-html="n10">식이 0이 될 때까지 사이의 줄을 반복 · <code>우깃!!</code>으로 중간에 나가기</td>
+          </tr>
+          <tr>
+            <td data-t="r11">함수</td>
+            <td>먀아 … 하! / 우라!</td>
+            <td>ミャア … ハ! / ウラ!</td>
+            <td>MYAA … HA! / URA!</td>
+            <td data-t-html="n11"><code>아</code> 개수가 함수 번호 · <code>우라!</code>는 1번, <code>우라우라!</code>는 2번 실행</td>
           </tr>
           <tr>
             <td data-t="r7">에러 메시지</td>
@@ -408,7 +439,7 @@
   <!-- usagi-core.js is src/index.js: `npm run web` serves it, the Pages workflow copies it. -->
   <script type="module">
     import {
-      DIALECTS, UsagiVM, convertCode, generateUsagiForText, isOneLiner, runUsagi, toMultiLine, toOneLiner
+      DIALECTS, UsagiVM, convertCode, generateUsagiForText, isOneLiner, runUsagi, toMultiLine, toOneLiner, varName
     } from './usagi-core.js';
 
     let currentDialect = 'ko';
@@ -429,6 +460,7 @@
       ex_gugudan: ["구구단", "九九", "Times tables"],
       ex_factorial: ["팩토리얼", "階乗", "Factorial"],
       ex_countdown: ["카운트다운", "カウントダウン", "Countdown"],
+      ex_function: ["함수", "関数", "Function"],
       ex_chiikawa: ["인사", "あいさつ", "Greeting"],
       onelineTip: ["세미콜론(;) 원라이너 압축 / 펼치기", "セミコロン(;)で1行に圧縮 / 展開", "Pack into one line with semicolons (;), or unpack"],
       pack: ["한 줄 압축", "1行に圧縮", "One line"],
@@ -458,11 +490,11 @@
       r0: ["시작 / 종료", "開始 / 終了", "Start / end"],
       n0: ["첫 줄과 마지막 줄 필수 (중간 <code>뿌릿 [식]</code> 조기 종료 가능)", "最初と最後の行に必須 (途中の <code>プリッ [式]</code> で早期終了)", "Required first and last lines (<code>PURIT [expr]</code> exits early)"],
       r1: ["수식 연산", "数式", "Arithmetic"],
-      n1: ["<code>!! !!!</code> = 6, <code>하!하하~</code> = 하 + 하하, <code>하 ~</code> = -하", "<code>!! !!!</code> = 6、<code>ハ!ハハ~</code> = ハ + ハハ、<code>ハ ~</code> = -ハ", "<code>!! !!!</code> = 6, <code>HA!HAHA~</code> = HA + HAHA, <code>HA ~</code> = -HA"],
+      n1: ["<code>!! !!!</code> = 6, <code>푸루푸루루</code> = 푸루 + 푸루루, <code>푸루 ~</code> = -푸루", "<code>!! !!!</code> = 6、<code>プルプルル</code> = プル + プルル、<code>プル ~</code> = -プル", "<code>!! !!!</code> = 6, <code>PURUPURURU</code> = PURU + PURURU, <code>PURU ~</code> = -PURU"],
       r2: ["변수 / 배열 대입", "変数 / 配列の代入", "Assign"],
       n2: ["<code>루</code> 개수번째 변수 저장 · <code>[식]</code>으로 동적 배열 인덱싱!", "<code>ル</code> の個数番目の変数に保存 · <code>[式]</code> で動的に番号を指定", "The number of <code>RU</code>s picks the variable · <code>[expr]</code> picks it dynamically"],
       r3: ["변수 / 배열 참조", "変数 / 配列の参照", "Read"],
-      n3: ["<code>하</code>=1번, <code>하하</code>=2번, <code>[!!!!!]</code>=5번 메모리 값", "<code>ハ</code>=1番、<code>ハハ</code>=2番、<code>[!!!!!]</code>=5番のメモリ値", "<code>HA</code> = cell 1, <code>HAHA</code> = cell 2, <code>[!!!!!]</code> = cell 5"],
+      n3: ["<code>푸루</code>=1번, <code>푸루루</code>=2번, <code>[!!!!!]</code>=5번 메모리 값", "<code>プル</code>=1番、<code>プルル</code>=2番、<code>[!!!!!]</code>=5番のメモリ値", "<code>PURU</code> = cell 1, <code>PURURU</code> = cell 2, <code>[!!!!!]</code> = cell 5"],
       r4: ["숫자 / 글자 출력", "数字 / 文字の出力", "Print"],
       n4: ["인라인 출력 (<code>이~</code> 뒤에 식이 없거나 0이면 줄바꿈 <code>\\n</code>)", "改行なしで出力 (<code>イ〜</code> の後の式がないか 0 なら改行 <code>\\n</code>)", "Prints a number or a character (<code>II~</code> alone or with 0 prints a newline <code>\\n</code>)"],
       r5: ["숫자 입력", "数字の入力", "Input"],
@@ -471,7 +503,15 @@
       n6: ["조건식이 0이면 실행 / 1-기반 줄 번호로 이동", "条件式が 0 なら実行 / 行番号(1から)へ移動", "Runs the command if the value is 0 / jumps to a line number, counting from 1"],
       r7: ["에러 메시지", "エラー", "Errors"],
       n7: ["문법 에러 · 무한루프 시 <code>뿌루루루루루루루루루루루루루!!</code>", "文法エラー · 無限ループ時は <code>プルルルルルルルルルルルルル!!</code>", "Syntax error · an endless loop gives <code>PURURURURURURURURURURURURU!!</code>"],
-      ops: ["! (+1) &nbsp; ~ (-1) &nbsp; 공백 (× 곱하기) &nbsp; 하!하하~ (변수 덧셈)", "! (+1) &nbsp; ~ (-1) &nbsp; スペース (× 掛け算) &nbsp; ハ!ハハ~ (変数の足し算)", "! (+1) &nbsp; ~ (-1) &nbsp; space (× multiply) &nbsp; HA!HAHA~ (add variables)"],
+      r8: ["문장 출력", "文の出力", "Print text"],
+      n8: ["큰따옴표 안의 글자를 그대로 출력 (<code>\\n</code>은 줄바꿈)", "二重引用符の中をそのまま出力 (<code>\\n</code> は改行)", "Prints the quoted text (<code>\\n</code> is a newline)"],
+      r9: ["아니면", "それ以外", "Else"],
+      n9: ["바로 위 <code>후웅</code>의 명령이 실행되지 않았을 때 실행", "すぐ上の <code>フゥン</code> の命令が実行されなかったときに実行", "Runs when the command of the <code>FUUN</code> line above did not"],
+      r10: ["반복문", "繰り返し", "Loop"],
+      n10: ["식이 0이 될 때까지 사이의 줄을 반복 · <code>우깃!!</code>으로 중간에 나가기", "式が 0 になるまで間の行を繰り返す · <code>ウギッ!!</code> で途中で抜ける", "Repeats the lines between until the value is 0 · <code>UGI!!</code> leaves early"],
+      r11: ["함수", "関数", "Function"],
+      n11: ["<code>아</code> 개수가 함수 번호 · <code>우라!</code>는 1번, <code>우라우라!</code>는 2번 실행", "<code>ア</code> の個数が関数の番号 · <code>ウラ!</code> は1番、<code>ウラウラ!</code> は2番を実行", "The number of <code>A</code>s is the function number · <code>URA!</code> calls 1, <code>URAURA!</code> calls 2"],
+      ops: ["! (+1) &nbsp; ~ (-1) &nbsp; 붙여 쓰면 더하기 &nbsp; 띄어 쓰면 곱하기", "! (+1) &nbsp; ~ (-1) &nbsp; 続けて書くと足し算 &nbsp; 空けると掛け算", "! (+1) &nbsp; ~ (-1) &nbsp; together adds &nbsp; a space multiplies"],
       spec: ["언어 명세", "言語仕様", "Language spec"],
       noVars: ["사용된 변수 없음", "使われた変数はありません", "No variables used"],
       cell: ["{0}번", "{0}番", "#{0}"],
@@ -491,19 +531,28 @@
 
     // Comments of the built-in examples: [ko, ja, en]
     const EXAMPLE_COMMENTS = [
-      ["10항 출력", "10項を出力", "print 10 terms"],
-      ["공백", "空白", "space"],
+      ["5부터 시작", "5から始める", "start from 5"],
+      ["푸루가 0이 될 때까지 반복", "プルが 0 になるまで繰り返す", "repeat until PURU is 0"],
+      ["9번 더 출력", "あと9回出力", "9 more terms"],
       ["현재 층 = 1", "現在の段 = 1", "current row = 1"],
-      ["총 5층", "全5段", "5 rows in total"],
-      ["공백 수 = 5 - 층", "空白の数 = 5 - 段", "spaces = 5 - row"],
-      ["별 수 = 2*층 - 1", "星の数 = 2*段 - 1", "stars = 2*row - 1"],
-      ["* 출력", "* を出力", "print *"],
+      ["남은 층 = 5", "残りの段 = 5", "rows left = 5"],
+      ["공백 수", "空白の数", "number of spaces"],
+      ["별 수 = 층 + 층 - 1", "星の数 = 段 + 段 - 1", "stars = row + row - 1"],
       ["2단부터 9단까지", "2の段から9の段まで", "tables 2 to 9"],
-      ["60 (= 기호용)", "60 (= 記号用)", "60 (for the = sign)"],
+      ["10이 되면 끝", "10 になったら終わり", "stop at 10"],
       ["곱하는 수 1~9", "掛ける数 1〜9", "multiplier 1 to 9"],
       ["입력값 N (여기서는 5)", "入力値 N (ここでは 5)", "input N (5 here)"],
       ["결과값 = 1", "結果 = 1", "result = 1"],
-      ["결과 = N * 결과", "結果 = N * 結果", "result = N * result"]
+      ["결과 = N * 결과", "結果 = N * 結果", "result = N * result"],
+      ["1번 함수", "1番の関数", "function 1"],
+      ["1번 함수 실행", "1番の関数を実行", "call function 1"]
+    ];
+
+    // Text the built-in examples print: [ko, ja, en]
+    const EXAMPLE_STRINGS = [
+      ["끝!", "おわり!", "Done!"],
+      ["은 0이다\\n", " は 0\\n", " is zero\\n"],
+      ["은 0이 아니다\\n", " は 0 ではない\\n", " is not zero\\n"]
     ];
 
     const languageIndex = () => ['ko', 'ja', 'en'].indexOf(currentDialect);
@@ -528,15 +577,16 @@
         '쯔쯔 우라우라',
         '푸루 ! # a = 1',
         '푸루루 ! # b = 1',
-        '푸루루루 !!!!!!!!!! # 10항 출력',
-        '야하 하',
-        '푸루루루 하하하~',
-        '후웅 하하하? 우나 !!!!!!!!!!!!!',
-        '이~ !!!!!!!! !!!! # 공백',
-        '푸루루루루 하!하하~ # next = a + b',
-        '푸루 하하 # a = b',
-        '푸루루 하하하하 # b = next',
-        '우나 !!!!!',
+        '푸루루루 !!!!!!!!! # 9번 더 출력',
+        '야하 푸루',
+        '푸루야 푸루루루?',
+        '  우~라~ " "',
+        '  푸루루루루 푸루푸루루 # next = a + b',
+        '  푸루 푸루루 # a = b',
+        '  푸루루 푸루루루루 # b = next',
+        '  야하 푸루',
+        '  푸루루루 푸루루루~',
+        '후운~',
         '이~',
         '뿌릿'
       ].join('\n'),
@@ -544,48 +594,42 @@
       pyramid: [
         '쯔쯔 우라우라',
         '푸루 ! # 현재 층 = 1',
-        '푸루루 !!!!! # 총 5층',
-        '푸루루루 하 ~',
-        '푸루루루 하하!하하하~ # 공백 수 = 5 - 층',
-        '후웅 하하하? 우나 !! !!!!!',
-        '이~ !!!!!!!! !!!!',
-        '푸루루루 하하하~',
-        '우나 !!!!!!',
-        '푸루루루루 하 !!',
-        '푸루루루루 하하하하~ # 별 수 = 2*층 - 1',
-        '이~ !!!!!! !!!!!!! # * 출력',
-        '푸루루루루 하하하하~',
-        '후웅 하하하하? 우나 !!!! !!!!',
-        '우나 !!! !!!!',
-        '이~',
-        '푸루 하!',
-        '후웅 하~~~~~~? 뿌릿',
-        '우나 !!!!',
+        '푸루루 !!!!! # 남은 층 = 5',
+        '푸루야 푸루루?',
+        '  푸루루루 푸루루~ # 공백 수',
+        '  푸루야 푸루루루?',
+        '    우~라~ " "',
+        '    푸루루루 푸루루루~',
+        '  후운~',
+        '  푸루루루 푸루푸루~ # 별 수 = 층 + 층 - 1',
+        '  푸루야 푸루루루?',
+        '    우~라~ "*"',
+        '    푸루루루 푸루루루~',
+        '  후운~',
+        '  이~',
+        '  푸루 푸루!',
+        '  푸루루 푸루루~',
+        '후운~',
         '뿌릿'
       ].join('\n'),
 
       gugudan: [
         '쯔쯔 우라우라',
         '푸루 !! # 2단부터 9단까지',
-        '푸루루루 !!!!!! !!!!!!!!!! # 60 (= 기호용)',
-        '푸루루 ! # 곱하는 수 1~9',
-        '야하 하',
-        '이~ !!!!!!!! !!!!',
-        '이~ !!!!!! !!!!!!!',
-        '이~ !!!!!!!! !!!!',
-        '야하 하하',
-        '이~ !!!!!!!! !!!!',
-        '이~ 하하하!',
-        '이~ !!!!!!!! !!!!',
-        '야하 하 하하',
-        '이~',
-        '푸루루 하하!',
-        '후웅 하하~~~~~~~~~~? 우나 !!! !!!!!!',
-        '우나 !!!!!',
-        '푸루 하!',
-        '후웅 하~~~~~~~~~~? 뿌릿',
-        '이~',
-        '우나 !!!!',
+        '푸루야 푸루~~~~~~~~~~? # 10이 되면 끝',
+        '  푸루루 ! # 곱하는 수 1~9',
+        '  푸루야 푸루루~~~~~~~~~~?',
+        '    야하 푸루',
+        '    우~라~ " * "',
+        '    야하 푸루루',
+        '    우~라~ " = "',
+        '    야하 푸루 푸루루',
+        '    이~',
+        '    푸루루 푸루루!',
+        '  후운~',
+        '  이~',
+        '  푸루 푸루!',
+        '후운~',
         '뿌릿'
       ].join('\n'),
 
@@ -593,26 +637,46 @@
         '쯔쯔 우라우라',
         '푸루 하아? # 입력값 N (여기서는 5)',
         '푸루루 ! # 결과값 = 1',
-        '후웅 하? 우나 !!!!!!!!',
-        '푸루루 하 하하 # 결과 = N * 결과',
-        '푸루 하~ # N = N - 1',
-        '우나 !!!!',
-        '야하 하하',
+        '푸루야 푸루?',
+        '  푸루루 푸루 푸루루 # 결과 = N * 결과',
+        '  푸루 푸루~ # N = N - 1',
+        '후운~',
+        '야하 푸루루',
         '뿌릿'
       ].join('\n'),
 
       countdown: [
         '쯔쯔 우라우라',
-        '푸루 !!!!!',
-        '야하 하',
-        '이~',
-        '푸루 하~',
-        '후웅 하? 뿌릿',
-        '우나 !!!',
+        '푸루 !!!!! # 5부터 시작',
+        '푸루야 푸루? # 푸루가 0이 될 때까지 반복',
+        '  야하 푸루',
+        '  이~',
+        '  푸루 푸루~',
+        '후운~',
+        '우~라~ "끝!"',
         '뿌릿'
       ].join('\n'),
 
-      hello: generateUsagiForText('Hello, World!', 'ko'),
+      function: [
+        '쯔쯔 우라우라',
+        '먀아 # 1번 함수',
+        '  야하 푸루',
+        '  후웅 푸루? 우~라~ "은 0이다\\n"',
+        '  하아?하아? 우~라~ "은 0이 아니다\\n"',
+        '하!',
+        '푸루 !!!',
+        '우라! # 1번 함수 실행',
+        '푸루 푸루~~~',
+        '우라!',
+        '뿌릿'
+      ].join('\n'),
+
+      hello: [
+        '쯔쯔 우라우라',
+        '우~라~ "Hello, World!"',
+        '뿌릿'
+      ].join('\n'),
+
       chiikawa: generateUsagiForText('쯔쯔 우라우라! 야하! 뿌릿!', 'ko')
     };
 
@@ -650,24 +714,40 @@
     let traceTimer = null;
 
     const TOKEN_RE = new RegExp([
+      '([#＃].*|\\/\\/.*)',
+      '(["＂](?:\\\\.|[^"＂\\\\])*["＂]?|[“”](?:\\\\.|[^“”\\\\])*[“”]?)',
       '(쯔쯔\\s+우라우라|ツツ\\s+ウラウラ|TSUTSU\\s+URAURA|뿌릿|プリッ|PURIT)',
-      '(후웅|フゥン|FUUN|우나|ウナ|UNA)',
-      '(야하|ヤハ|YAHA|이[~～〜]|イ[~～〜]|II[~～〜])',
+      '(후웅|フゥン|FUUN|우나|ウナ|UNA|푸루야|プルヤ|PURUYA|(?:후운|フーン|HUUN)[~～〜]*|(?:우깃|ウギッ|UGI)[!！]*'
+        + '|(?:하아[?？]\\s*){2}|(?:ハァ[?？]\\s*){2}|(?:HAA[?？]\\s*){2}|먀아+|ミャア+|MYAA+|(?:(?:우라)+|(?:ウラ)+|(?:URA)+)[!！]+)',
+      '(야하|ヤハ|YAHA|이[~～〜]|イ[~～〜]|II[~～〜]|우[~～〜]라[~～〜]|ウ[~～〜]ラ[~～〜]|U[~～〜]RA[~～〜])',
       '(푸루+|プル+|PU(?:RU)+|하아[?？]|ハァ[?？]|HAA[?？])',
       '(하+|ハ+|(?:HA)+)'
     ].join('|'), 'gi');
-    const TOKEN_CLASSES = ['t-edge', 't-flow', 't-print', 't-assign', 't-var'];
+    const TOKEN_CLASSES = ['t-note', 't-text', 't-edge', 't-flow', 't-print', 't-assign', 't-var'];
+    // 하! on its own ends a function; anywhere else 하 is the older name of a variable
+    const FUNCTION_END = /((?:^|[;；?？])\s*)((?:하|ハ|HA)[!！])(?=\s*(?:$|[;；#＃]|\/\/))/gi;
 
     function escapeHtml(s) {
       return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    function highlightLine(line) {
-      const cut = line.search(/[#＃]|\/\//);
-      const code = cut === -1 ? line : line.slice(0, cut);
-      const html = escapeHtml(code).replace(TOKEN_RE, (m, ...groups) =>
+    function colorTokens(text) {
+      return escapeHtml(text).replace(TOKEN_RE, (m, ...groups) =>
         `<span class="${TOKEN_CLASSES[groups.findIndex(g => g !== undefined)]}">${m}</span>`);
-      return cut === -1 ? html : `${html}<span class="t-note">${escapeHtml(line.slice(cut))}</span>`;
+    }
+
+    function highlightLine(line) {
+      let html = '';
+      let from = 0;
+      if (!/["＂“”]/.test(line)) {
+        for (const m of line.matchAll(FUNCTION_END)) {
+          const start = m.index + m[1].length;
+          if (/[#＃]|\/\//.test(line.slice(0, start))) break;
+          html += `${colorTokens(line.slice(from, start))}<span class="t-flow">${m[2]}</span>`;
+          from = start + m[2].length;
+        }
+      }
+      return html + colorTokens(line.slice(from));
     }
 
     let renderedSource = null;
@@ -706,12 +786,12 @@
       renderGutter();
     });
 
-    function hopUsagi() {
+    function hopUsagi(quote = null) {
       avatar.classList.remove('usagi-hop');
       void avatar.offsetWidth;
       avatar.classList.add('usagi-hop');
       const quotes = DIALECTS[currentDialect].quotes;
-      quoteEl.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+      quoteEl.textContent = quote ?? quotes[Math.floor(Math.random() * quotes.length)];
     }
 
     function renderVars(vars, changedIdx = null) {
@@ -720,10 +800,9 @@
         varsBox.innerHTML = t('noVars');
         return;
       }
-      const vc = DIALECTS[currentDialect].varToken;
       varsBox.innerHTML = keys.map(k => {
         const num = Number(k);
-        const label = num >= 1 && num <= 6 ? `${vc.repeat(num)}<small>${t('cell', num)}</small>` : `[${num}]`;
+        const label = num >= 1 && num <= 6 ? `${varName(currentDialect, num)}<small>${t('cell', num)}</small>` : `[${num}]`;
         return `<div class="var${changedIdx === k ? ' changed' : ''}"><span>${label}</span><strong>${vars[k]}</strong></div>`;
       }).join('');
     }
@@ -747,7 +826,7 @@
 
     function handleUsagiError(err) {
       stopDebugSession();
-      hopUsagi();
+      hopUsagi(DIALECTS[currentDialect].errorQuote);
       errorLine = err.line || null;
       renderGutter();
       outputBox.classList.add('is-error');
@@ -887,7 +966,8 @@
     });
 
     function exampleSource() {
-      return translateComments(convertCode(EXAMPLES_KO[currentExample], currentDialect));
+      const source = translateComments(convertCode(EXAMPLES_KO[currentExample], currentDialect));
+      return EXAMPLE_STRINGS.reduce((code, s) => code.replace(`"${s[0]}"`, () => `"${s[languageIndex()]}"`), source);
     }
 
     // Examples have their own panel, so looking at one never touches the editor

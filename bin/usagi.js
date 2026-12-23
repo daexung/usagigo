@@ -13,7 +13,8 @@ import {
   stripComment,
   executeNode,
   parseInteger,
-  detectDialect
+  detectDialect,
+  varName
 } from '../src/index.js';
 
 const ANSI = {
@@ -28,7 +29,7 @@ const ANSI = {
 };
 
 function printHelp() {
-  console.log(`${ANSI.gold}${ANSI.bold}UsagiGo (우사기고 · ウサギ語) v1.0.0${ANSI.reset}
+  console.log(`${ANSI.gold}${ANSI.bold}UsagiGo (우사기고 · ウサギ語) v1.1.0${ANSI.reset}
 
 ${ANSI.bold}Usage:${ANSI.reset}
   usagi <file.usagi> [--stdin "10 20"]     Run an UsagiGo program (reads stdin by default)
@@ -143,6 +144,10 @@ function startRepl(lang = 'ko') {
       console.log(`${ANSI.dim}(REPL에서는 줄 이동을 할 수 없습니다)${ANSI.reset}`);
       return;
     }
+    if (['else', 'while', 'loopEnd', 'break', 'func', 'funcEnd', 'return', 'call'].includes(node.type)) {
+      console.log(`${ANSI.dim}(반복문, 함수, 하아?하아? 는 REPL에서 쓸 수 없습니다. 파일로 저장해서 실행해 주세요)${ANSI.reset}`);
+      return;
+    }
     if (node.type === 'input' && inputs.length === 0 && !waiting) {
       waiting = node;
       setPrompt();
@@ -159,7 +164,7 @@ function startRepl(lang = 'ko') {
     } else if (res.changedVar != null) {
       const num = Number(res.changedVar);
       const label = num >= 1 && num <= 6
-        ? `${DIALECTS[dialect].varToken.repeat(num)}(#${num})`
+        ? `${varName(dialect, num)}(#${num})`
         : `[${res.changedVar}]`;
       console.log(`${ANSI.dim}${label} = ${vars[res.changedVar]}${ANSI.reset}`);
     }

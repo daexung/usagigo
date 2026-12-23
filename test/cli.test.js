@@ -45,7 +45,7 @@ test('saved oneline output runs, and exit codes are passed on', () => {
 
 test('the REPL runs conditional statements and reads input', () => {
   const out = usagi(['repl'], '푸루 하아?\n7\n야하 하!\n후웅 하하? 야하 하 하\n후웅 하? 야하 !\n푸루[abc] 하아?\n1\n뿌릿\n').stdout;
-  assert.match(out, /하\(#1\) = 7/);
+  assert.match(out, /푸루\(#1\) = 7/);
   assert.match(out, /^.*8$/m);
   assert.match(out, /실행!\)\n49\n/);
   assert.match(out, /건너뜀/);

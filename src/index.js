@@ -7,7 +7,16 @@ export const DIALECTS = {
     name: '한국어',
     start: '쯔쯔 우라우라',
     end: '뿌릿',
-    varToken: '하',
+    printTextPrefix: '우~라~',
+    whileKw: '푸루야',
+    loopEnd: '후운~',
+    breakKw: '우깃!!',
+    elseKw: '하아?하아?',
+    funcHead: '먀',
+    funcUnit: '아',
+    funcEnd: '하!',
+    callUnit: '우라',
+    errorQuote: '후와~앙..',
     assignHead: '푸',
     assignUnit: '루',
     printNumPrefix: '야하',
@@ -24,7 +33,16 @@ export const DIALECTS = {
     name: '日本語',
     start: 'ツツ ウラウラ',
     end: 'プリッ',
-    varToken: 'ハ',
+    printTextPrefix: 'ウ〜ラ〜',
+    whileKw: 'プルヤ',
+    loopEnd: 'フーン〜',
+    breakKw: 'ウギッ!!',
+    elseKw: 'ハァ?ハァ?',
+    funcHead: 'ミャ',
+    funcUnit: 'ア',
+    funcEnd: 'ハ!',
+    callUnit: 'ウラ',
+    errorQuote: 'フワ〜ン..',
     assignHead: 'プ',
     assignUnit: 'ル',
     printNumPrefix: 'ヤハ',
@@ -41,7 +59,16 @@ export const DIALECTS = {
     name: 'English',
     start: 'TSUTSU URAURA',
     end: 'PURIT',
-    varToken: 'HA',
+    printTextPrefix: 'U~RA~',
+    whileKw: 'PURUYA',
+    loopEnd: 'HUUN~',
+    breakKw: 'UGI!!',
+    elseKw: 'HAA?HAA?',
+    funcHead: 'MYA',
+    funcUnit: 'A',
+    funcEnd: 'HA!',
+    callUnit: 'URA',
+    errorQuote: 'FUWA~N..',
     assignHead: 'PU',
     assignUnit: 'RU',
     printNumPrefix: 'YAHA',
@@ -54,6 +81,12 @@ export const DIALECTS = {
     quotes: ['TSUTSU URAURA!', 'YAHA!', 'UNA!', 'PURURURU!!', 'FUUN?', 'PURIT!']
   }
 };
+
+/** Name of variable `n`: 푸루, 푸루루, ... */
+export function varName(dialect, n) {
+  const d = DIALECTS[dialect];
+  return d.assignHead + d.assignUnit.repeat(n);
+}
 
 export class UsagiError extends Error {
   constructor(message, { kind = 'syntax', line = null, dialect = 'ko', reason = null, hint = '' } = {}) {
@@ -76,8 +109,18 @@ const HINTS = {
     symbol: x => `여기에 쓸 수 없는 글자입니다: ${x}`,
     digit: x => `숫자 ${x} 대신 ! 를 쓰세요. 3은 !!! 입니다.`,
     bracket: () => '대괄호 [ ] 의 짝이 맞지 않거나 안이 비어 있습니다.',
-    question: () => '후웅 조건 뒤에 ? 가 없습니다. 예: 후웅 하? 뿌릿',
-    then: () => '? 뒤에 실행할 명령이 없습니다. 예: 후웅 하? 뿌릿',
+    question: () => '후웅 조건 뒤에 ? 가 없습니다. 예: 후웅 푸루? 뿌릿',
+    then: () => '? 뒤에 실행할 명령이 없습니다. 예: 후웅 푸루? 뿌릿',
+    text: () => '출력할 말을 큰따옴표로 감싸 주세요. 예: 우~라~ "안녕"',
+    while: () => '푸루야 줄은 조건과 ? 로 끝나야 합니다. 예: 푸루야 푸루?',
+    noLoop: () => '우깃!! 은 푸루야 와 후운~ 사이에서만 쓸 수 있습니다.',
+    noOpen: x => `${x} 와 짝이 되는 시작 줄이 없습니다. 푸루야 는 후운~ 으로, 먀아 는 하! 로 닫습니다.`,
+    unclosed: x => `${x} 가 닫히지 않았습니다. 푸루야 는 후운~ 으로, 먀아 는 하! 로 닫습니다.`,
+    noIf: () => '하아?하아? 는 후웅 줄 바로 다음에 와야 합니다.',
+    inline: x => `${x} 는 한 줄에 따로 써야 합니다.`,
+    nested: () => '함수(먀아)는 다른 함수나 반복문 안에 만들 수 없습니다.',
+    defined: x => `${x} 함수가 이미 있습니다. 아 개수를 다르게 해 주세요.`,
+    noFunc: x => `${x} 로 부를 함수가 없습니다. 우라! 는 먀아, 우라우라! 는 먀아아 를 부릅니다.`,
     target: () => '우나 뒤에 이동할 줄 번호가 없습니다. 예: 우나 !!!',
     loop: x => `${x}스텝을 넘겨서 멈췄습니다. 끝나지 않는 반복이 있는지 확인하세요.`,
     overflow: () => '숫자가 너무 커져서 멈췄습니다.'
@@ -89,8 +132,18 @@ const HINTS = {
     symbol: x => `ここでは使えない文字です: ${x}`,
     digit: x => `数字 ${x} の代わりに ! を使ってください。3 は !!! です。`,
     bracket: () => '角括弧 [ ] の対応が合っていないか、中が空です。',
-    question: () => 'フゥン の条件の後に ? がありません。例: フゥン ハ? プリッ',
-    then: () => '? の後に実行する命令がありません。例: フゥン ハ? プリッ',
+    question: () => 'フゥン の条件の後に ? がありません。例: フゥン プル? プリッ',
+    then: () => '? の後に実行する命令がありません。例: フゥン プル? プリッ',
+    text: () => '出力する文を二重引用符で囲んでください。例: ウ〜ラ〜 "こんにちは"',
+    while: () => 'プルヤ の行は条件と ? で終わる必要があります。例: プルヤ プル?',
+    noLoop: () => 'ウギッ!! は プルヤ と フーン〜 の間でだけ使えます。',
+    noOpen: x => `${x} に対応する始まりの行がありません。プルヤ は フーン〜 で、ミャア は ハ! で閉じます。`,
+    unclosed: x => `${x} が閉じられていません。プルヤ は フーン〜 で、ミャア は ハ! で閉じます。`,
+    noIf: () => 'ハァ?ハァ? は フゥン の行のすぐ次に書いてください。',
+    inline: x => `${x} は単独の行に書いてください。`,
+    nested: () => '関数(ミャア)は、他の関数や繰り返しの中には作れません。',
+    defined: x => `関数 ${x} はすでにあります。ア の数を変えてください。`,
+    noFunc: x => `${x} で呼ぶ関数がありません。ウラ! は ミャア、ウラウラ! は ミャアア を呼びます。`,
     target: () => 'ウナ の後に移動先の行番号がありません。例: ウナ !!!',
     loop: x => `${x} ステップを超えたので止めました。終わらない繰り返しがないか確認してください。`,
     overflow: () => '数が大きくなりすぎたので止めました。'
@@ -102,8 +155,18 @@ const HINTS = {
     symbol: x => `This character can't be used here: ${x}`,
     digit: x => `Use ! instead of the digit ${x}. 3 is written !!!`,
     bracket: () => 'The brackets [ ] are unbalanced or empty.',
-    question: () => 'FUUN needs a ? after its condition, as in: FUUN HA? PURIT',
-    then: () => 'There is no command after the ?. Example: FUUN HA? PURIT',
+    question: () => 'FUUN needs a ? after its condition, as in: FUUN PURU? PURIT',
+    then: () => 'There is no command after the ?. Example: FUUN PURU? PURIT',
+    text: () => 'Put the text in double quotes, as in: U~RA~ "Hello"',
+    while: () => 'A PURUYA line must end with a condition and ?, as in: PURUYA PURU?',
+    noLoop: () => 'UGI!! only works between PURUYA and HUUN~.',
+    noOpen: x => `Nothing above is closed by this ${x}. HUUN~ closes PURUYA, and HA! closes MYAA.`,
+    unclosed: x => `${x} is never closed. HUUN~ closes PURUYA, and HA! closes MYAA.`,
+    noIf: () => 'HAA?HAA? must come right after a FUUN line.',
+    inline: x => `${x} needs a line of its own.`,
+    nested: () => 'A function (MYAA) cannot be defined inside a loop or another function.',
+    defined: x => `Function ${x} already exists. Use a different number of As.`,
+    noFunc: x => `There is no function for ${x} to call. URA! calls MYAA, and URAURA! calls MYAAA.`,
     target: () => 'UNA needs a line number to jump to, as in: UNA !!!',
     loop: x => `Stopped after ${x} steps. Check for a loop that never ends.`,
     overflow: () => 'Stopped because a number grew too large.'
@@ -123,8 +186,8 @@ export function detectDialect(source) {
   if (isStartLine(first)) return /^쯔/.test(first) ? 'ko' : /^ツ/.test(first) ? 'ja' : 'en';
   source = statements.join('\n');
 
-  if (/ツツ|プリッ|ヤハ|ウナ|フゥン|プル/.test(source)) return 'ja';
-  if (/\b(TSUTSU|PURIT|YAHA|UNA|FUUN|PURU)\b/i.test(source)) return 'en';
+  if (/ツツ|プリッ|ヤハ|ウナ|フゥン|プル|ウ~ラ~/.test(source)) return 'ja';
+  if (/\b(TSUTSU|PURIT|YAHA|UNA|FUUN|PU(?:RU)+|PURUYA)\b/i.test(source)) return 'en';
   return 'ko';
 }
 
@@ -134,19 +197,59 @@ const FULLWIDTH = {
   '！': '!', '～': '~', '〜': '~', '？': '?', '；': ';', '＃': '#', '［': '[', '］': ']', '　': ' '
 };
 
-export function normalizeSymbols(text) {
-  return text.replace(/[！～〜？；＃［］　]/g, ch => FULLWIDTH[ch]);
+const QUOTES = ['"＂', '“”'];
+
+/** Index of the quote that closes the one at `start`, or -1. A backslash escapes the next character. */
+function closingQuote(text, start) {
+  const pair = QUOTES.find(q => q.includes(text[start]));
+  for (let i = start + 1; i < text.length; i++) {
+    if (text[i] === '\\') i++;
+    else if (pair.includes(text[i])) return i;
+  }
+  return -1;
 }
 
-function commentStart(normalizedLine) {
-  return normalizedLine.search(/#|\/\//);
+/**
+ * Normalizes one line and finds where its comment starts (-1 if none) and where
+ * ';' separates statements. Quoted text is copied as it is.
+ */
+function scanLine(line) {
+  let text = '';
+  const separators = [];
+  for (let i = 0; i < line.length; i++) {
+    const ch = FULLWIDTH[line[i]] ?? line[i];
+    if (QUOTES.some(q => q.includes(ch))) {
+      const close = closingQuote(line, i);
+      const end = close === -1 ? line.length : close + 1;
+      text += line.slice(i, end);
+      i = end - 1;
+      continue;
+    }
+    if (ch === '#' || (ch === '/' && line[i + 1] === '/')) {
+      return { text: text + line.slice(i), comment: i, separators };
+    }
+    if (ch === ';') separators.push(i);
+    text += ch;
+  }
+  return { text, comment: -1, separators };
+}
+
+/** Replaces full-width symbols outside quoted text and comments. */
+export function normalizeSymbols(text) {
+  return scanLine(text).text;
 }
 
 export function stripComment(line) {
   // Supports # comment and // comment
-  const norm = normalizeSymbols(line);
-  const cut = commentStart(norm);
-  return (cut === -1 ? norm : norm.slice(0, cut)).trim();
+  const { text, comment } = scanLine(line);
+  return (comment === -1 ? text : text.slice(0, comment)).trim();
+}
+
+/** The statements of a single line, separated by ';' */
+function splitOneLiner(line) {
+  const { text, comment, separators } = scanLine(line);
+  const ends = [...separators, comment === -1 ? text.length : comment];
+  return ends.map((end, i) => text.slice(i ? ends[i - 1] + 1 : 0, end).trim());
 }
 
 function splitLines(source) {
@@ -160,7 +263,7 @@ function splitLines(source) {
  */
 function oneLinerIndex(lines) {
   const used = lines.map(stripComment).flatMap((l, i) => (l ? [i] : []));
-  return used.length === 1 && stripComment(lines[used[0]]).includes(';') ? used[0] : -1;
+  return used.length === 1 && scanLine(lines[used[0]]).separators.length > 0 ? used[0] : -1;
 }
 
 export function isOneLiner(source) {
@@ -173,7 +276,7 @@ export function splitStatements(source) {
   const single = oneLinerIndex(lines);
   return single === -1
     ? lines.map(stripComment)
-    : stripComment(lines[single]).split(';').map(l => l.trim());
+    : splitOneLiner(lines[single]);
 }
 
 export function isStartLine(line) {
@@ -199,13 +302,23 @@ function readCell(vars, idx) {
   return vars[idx] ?? 0n;
 }
 
+const VARIABLE = '푸루+|プル+|PU(?:RU)+|하+|ハ+|(?:HA)+';
+const VARIABLE_AT = new RegExp(VARIABLE, 'iy');
+const VARIABLES = new RegExp(VARIABLE, 'gi');
+
+function variableIndex(token) {
+  const units = token.replace(/^(?:푸|プ|PU)/i, '');
+  return /^[A-Z]/i.test(units) ? units.length / 2 : units.length;
+}
+
 /**
  * Evaluate an Usagi-lang arithmetic expression to a BigInt:
  * - Space separates multiplication factors: A B => A * B
  * - Within a factor:
  *   - '!' => +1
  *   - '~' => -1
- *   - '하' / 'ハ' / 'HA' repeated N times => +vars[N]
+ *   - '푸루' / 'プル' / 'PURU' with N times 루 / ル / RU => +vars[N]
+ *     (v1.0 wrote this as '하' / 'ハ' / 'HA' repeated N times, which still works)
  *   - '[expr]' => indirect memory access +vars[evalExpr(expr)]
  */
 export function evalExpr(expr, vars, { dialect = 'ko', line = null } = {}) {
@@ -243,26 +356,17 @@ export function evalExpr(expr, vars, { dialect = 'ko', line = null } = {}) {
     let i = 0;
     while (i < factor.length) {
       const ch = factor[i];
-      if (ch === '!') {
+      VARIABLE_AT.lastIndex = i;
+      const variable = VARIABLE_AT.exec(factor);
+      if (variable) {
+        sum += readCell(vars, variableIndex(variable[0]));
+        i += variable[0].length;
+      } else if (ch === '!') {
         sum += 1n;
         i++;
       } else if (ch === '~') {
         sum -= 1n;
         i++;
-      } else if (ch === '하' || ch === 'ハ') {
-        let count = 0;
-        while (i < factor.length && factor[i] === ch) {
-          count++;
-          i++;
-        }
-        sum += readCell(vars, count);
-      } else if (factor.slice(i, i + 2).toUpperCase() === 'HA') {
-        let count = 0;
-        while (factor.slice(i, i + 2).toUpperCase() === 'HA') {
-          count++;
-          i += 2;
-        }
-        sum += readCell(vars, count);
       } else if (ch === '[') {
         let d = 1;
         let j = i + 1;
@@ -332,74 +436,179 @@ export function parseAssign(stmt) {
   return null;
 }
 
+// Commands that take an expression may be followed by it without a space
+const EXPR = '(?=$|[\\s!~하ハ푸プ\\[])([\\s\\S]*)$';
+const SYNTAX = {
+  halt: new RegExp(`^(?:뿌릿|プリッ|PURIT)${EXPR}`, 'i'),
+  else: /^(?:하아\?\s*하아\?|ハァ\?\s*ハァ\?|HAA\?\s*HAA\?)([\s\S]*)$/i,
+  if: /^(?:후웅|フゥン|FUUN)([\s\S]*?)\?([\s\S]*)$/i,
+  while: /^(?:푸루야|プルヤ|PURUYA)([\s\S]*)$/i,
+  loopEnd: /^(?:후운|フーン|HUUN)~*$/i,
+  break: /^(?:우깃|ウギッ|UGI)!*$/i,
+  func: /^(?:먀(아+)|ミャ(ア+)|MYA(A+))$/i,
+  return: /^(?:하|ハ|HA)!$/i,
+  call: /^((?:우라)+|(?:ウラ)+|(?:URA)+)!+$/i,
+  goto: new RegExp(`^(?:우나|ウナ|UNA)${EXPR}`, 'i'),
+  printText: /^(?:우~라~|ウ~ラ~|U~RA~)([\s\S]*)$/i,
+  printChar: /^(?:이~|イ~|II~)([\s\S]*)$/i,
+  printNum: new RegExp(`^(?:야하|ヤハ|YAHA)${EXPR}`, 'i')
+};
+
+/** Which command a normalized statement is, with its parts still as text. Null if unknown. */
+function readStatement(s) {
+  for (const [type, pattern] of Object.entries(SYNTAX)) {
+    const m = s.match(pattern);
+    if (!m) continue;
+    if (type === 'if') return { type, cond: m[1].trim(), rest: m[2].trim() };
+    if (type === 'func') return { type, id: (m[1] ?? m[2] ?? m[3]).length };
+    if (type === 'call') return { type, id: m[1].length / (/^U/i.test(m[1]) ? 3 : 2) };
+    return { type, rest: (m[1] ?? '').trim() };
+  }
+  const assigned = parseAssign(s);
+  return assigned && { type: isInputToken(assigned.rhs) ? 'input' : 'assign', ...assigned };
+}
+
+/** "text" -> its characters, with \n, \" and \\ resolved. Null if it is not one quoted text. */
+function readText(raw) {
+  if (!QUOTES.some(q => q.includes(raw[0])) || closingQuote(raw, 0) !== raw.length - 1) return null;
+  return raw.slice(1, -1).replace(/\\([n\\"＂“”])/g, (_, ch) => (ch === 'n' ? '\n' : ch));
+}
+
 /**
- * Parse a single stripped statement into an AST node (validates syntax!)
+ * Parse a single stripped statement into an AST node (validates syntax!).
+ * `inline` is set for the statement behind a condition, which can't open or close a block.
  */
-export function parseStatement(stmt, { dialect = 'ko', line = null } = {}) {
+export function parseStatement(stmt, { dialect = 'ko', line = null, inline = false } = {}) {
   const s = normalizeSymbols(stmt).trim();
   if (!s) return { type: 'noop' };
 
-  // END / HALT with optional exit code: 뿌릿 [expr]
-  const endMatch = s.match(/^(뿌릿|プリッ|PURIT)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
-  if (endMatch) {
-    return { type: 'halt', expr: endMatch[2].trim() };
-  }
-
-  // IF: 후웅 [cond]? [cmd]
-  const ifMatch = s.match(/^(후웅|フゥン|FUUN)([\s\S]*?)\?([\s\S]*)$/i);
-  if (ifMatch) {
-    const condExpr = ifMatch[2].trim();
-    const thenRaw = ifMatch[3].trim();
-    if (!thenRaw) throw usagiError('then', { dialect, line });
-    const thenNode = parseStatement(thenRaw, { dialect, line });
-    return { type: 'if', condExpr, thenNode };
-  }
-
-  // GOTO: 우나 [lineExpr]
-  const gotoMatch = s.match(/^(우나|ウナ|UNA)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
-  if (gotoMatch) {
-    const targetExpr = gotoMatch[2].trim();
-    if (!targetExpr) throw usagiError('target', { dialect, line });
-    return { type: 'goto', targetExpr };
-  }
-
-  // PRINT CHAR: 이~ [expr]
-  const printCharMatch = s.match(/^(이~|イ~|II~)([\s\S]*)$/i);
-  if (printCharMatch) {
-    return { type: 'printChar', expr: printCharMatch[2].trim() };
-  }
-
-  // PRINT NUM: 야하 [expr]
-  const printNumMatch = s.match(/^(야하|ヤハ|YAHA)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
-  if (printNumMatch) {
-    return { type: 'printNum', expr: printNumMatch[2].trim() };
-  }
-
-  // ASSIGN / INPUT
-  const assigned = parseAssign(s);
-  if (assigned) {
-    if (isInputToken(assigned.rhs)) {
-      return {
-        type: 'input',
-        varIdx: assigned.varIdx ?? null,
-        indirectExpr: assigned.indirectExpr ?? null
-      };
-    }
-    return {
-      type: 'assign',
-      varIdx: assigned.varIdx ?? null,
-      indirectExpr: assigned.indirectExpr ?? null,
-      expr: assigned.rhs
-    };
-  }
-
   const where = { dialect, line };
-  if (/^(?:후웅|フゥン|FUUN)(?=$|[\s!~하ハ\[])/i.test(s)) throw usagiError('question', where);
+  const st = readStatement(s);
+  const body = () => {
+    if (!st.rest) throw usagiError('then', where);
+    return parseStatement(st.rest, { ...where, inline: true });
+  };
+
+  switch (st?.type) {
+    case 'halt':
+    case 'printChar':
+    case 'printNum':
+      return { type: st.type, expr: st.rest };
+    case 'if':
+      return { type: 'if', condExpr: st.cond, thenNode: body() };
+    case 'else':
+      if (inline) throw usagiError('noIf', where);
+      return { type: 'else', thenNode: body() };
+    case 'while': {
+      const cond = st.rest.match(/^([^?]*\S)\s*\?$/);
+      if (!cond) throw usagiError('while', where);
+      if (inline) throw usagiError('inline', where, DIALECTS[dialect].whileKw);
+      return { type: 'while', condExpr: cond[1].trim() };
+    }
+    case 'loopEnd':
+      if (inline) throw usagiError('inline', where, DIALECTS[dialect].loopEnd);
+      return { type: 'loopEnd' };
+    case 'func':
+      if (inline) throw usagiError('inline', where, funcName(dialect, st.id));
+      return { type: 'func', id: st.id };
+    case 'return':
+      return { type: inline ? 'return' : 'funcEnd' };
+    case 'break':
+      return { type: 'break' };
+    case 'call':
+      return { type: 'call', id: st.id };
+    case 'goto':
+      if (!st.rest) throw usagiError('target', where);
+      return { type: 'goto', targetExpr: st.rest };
+    case 'printText': {
+      const text = readText(st.rest);
+      if (text === null) throw usagiError('text', where);
+      return { type: 'printText', text };
+    }
+    case 'input':
+      return { type: 'input', varIdx: st.varIdx ?? null, indirectExpr: st.indirectExpr ?? null };
+    case 'assign':
+      return { type: 'assign', varIdx: st.varIdx ?? null, indirectExpr: st.indirectExpr ?? null, expr: st.rhs };
+  }
+
+  if (/^(?:후웅|フゥン|FUUN)(?=$|[\s!~하ハ푸プ\[])/i.test(s)) throw usagiError('question', where);
   if (/^(?:푸루|プル|PURU)\[/i.test(s)) throw usagiError('bracket', where);
   // A known command with something odd attached, such as 푸루3
   const attached = s.match(/^(?:푸루+|プル+|PU(?:RU)+|야하|ヤハ|YAHA|우나|ウナ|UNA|뿌릿|プリッ|PURIT)(\d+)/i);
   if (attached) throw usagiError('digit', where, attached[1]);
   throw usagiError('command', where, s.split(/\s/)[0]);
+}
+
+function funcName(dialect, id) {
+  const d = DIALECTS[dialect];
+  return d.funcHead + d.funcUnit.repeat(id);
+}
+
+function callName(dialect, id) {
+  return DIALECTS[dialect].callUnit.repeat(id) + '!';
+}
+
+/** The command behind any conditions on the same line */
+function innermost(node) {
+  while (node.thenNode) node = node.thenNode;
+  return node;
+}
+
+/**
+ * Pairs up blocks and tells each loop, break, function and call which line to go
+ * to (1-based). Throws when something is unpaired.
+ */
+function linkBlocks(ast, dialect) {
+  const open = [];
+  const breaks = [];
+  const calls = [];
+  const functions = new Map();
+  const fail = (reason, line, detail) => { throw usagiError(reason, { dialect, line }, detail); };
+  let previous = null;
+
+  ast.forEach((node, i) => {
+    if (node.type === 'noop') return;
+    const line = i + 1;
+    const inner = innermost(node);
+
+    if (node.type === 'else') {
+      const chained = previous.type === 'if' || (previous.type === 'else' && previous.thenNode.type === 'if');
+      if (!chained) fail('noIf', line);
+    }
+    if (node.type === 'while') open.push({ node, line });
+    if (node.type === 'func') {
+      if (open.length > 0) fail('nested', line);
+      if (functions.has(node.id)) fail('defined', line, funcName(dialect, node.id));
+      functions.set(node.id, line + 1);
+      open.push({ node, line });
+    }
+    if (node.type === 'loopEnd' || node.type === 'funcEnd') {
+      const block = open.pop();
+      if (block?.node.type !== (node.type === 'loopEnd' ? 'while' : 'func')) {
+        fail('noOpen', line, DIALECTS[dialect][node.type]);
+      }
+      block.node.exitLine = line + 1;
+      if (node.type === 'loopEnd') node.startLine = block.line;
+    }
+    if (inner.type === 'break') {
+      const loop = open.at(-1);
+      if (loop?.node.type !== 'while') fail('noLoop', line);
+      breaks.push([inner, loop.node]);
+    }
+    if (inner.type === 'return' && open[0]?.node.type !== 'func') fail('noOpen', line, DIALECTS[dialect].funcEnd);
+    if (inner.type === 'call') calls.push([inner, line]);
+    previous = node;
+  });
+
+  if (open.length > 0) {
+    const { node, line } = open.at(-1);
+    fail('unclosed', line, node.type === 'while' ? DIALECTS[dialect].whileKw : funcName(dialect, node.id));
+  }
+  for (const [node, loop] of breaks) node.exitLine = loop.exitLine;
+  for (const [node, line] of calls) {
+    if (!functions.has(node.id)) fail('noFunc', line, callName(dialect, node.id));
+    node.targetLine = functions.get(node.id);
+  }
 }
 
 function parseInputs(stdin) {
@@ -416,7 +625,8 @@ export function parseInteger(token) {
 
 /**
  * Execute one parsed statement. `ctx` holds { vars, dialect, output, readInput() }.
- * Returns { action: 'next' | 'jump' | 'halt', ... }.
+ * Returns { action: 'next' | 'jump' | 'call' | 'return' | 'halt', ... }. For conditions,
+ * `ran` says whether the statement behind them was executed.
  */
 export function executeNode(node, ctx, line = null) {
   const evaluate = expr => evalExpr(expr, ctx.vars, { dialect: ctx.dialect, line });
@@ -430,7 +640,25 @@ export function executeNode(node, ctx, line = null) {
     case 'halt':
       return { action: 'halt', exitCode: Number(evaluate(node.expr)) };
     case 'if':
-      return evaluate(node.condExpr) === 0n ? executeNode(node.thenNode, ctx, line) : { action: 'next' };
+      return evaluate(node.condExpr) === 0n
+        ? { ran: true, ...executeNode(node.thenNode, ctx, line) }
+        : { action: 'next', ran: false };
+    case 'else':
+      return executeNode(node.thenNode, ctx, line);
+    case 'while':
+      return evaluate(node.condExpr) === 0n ? { action: 'jump', targetLine: node.exitLine } : { action: 'next' };
+    case 'loopEnd':
+      return { action: 'jump', targetLine: node.startLine };
+    case 'break':
+    case 'func': // only a call enters the body
+      return { action: 'jump', targetLine: node.exitLine };
+    case 'call':
+      return { action: 'call', targetLine: node.targetLine };
+    case 'return':
+    case 'funcEnd':
+      return { action: 'return' };
+    case 'printText':
+      return print(node.text);
     case 'goto':
       return { action: 'jump', targetLine: Number(evaluate(node.targetExpr)) };
     case 'printChar': {
@@ -489,12 +717,15 @@ export class UsagiVM {
       this._validateNodeExprs(this.ast[i], i + 1);
     }
 
+    linkBlocks(this.ast, this.dialect);
+
     this.firstIdx = firstIdx;
     this.lastIdx = lastIdx;
     this.inputs = parseInputs(stdin);
     this.inputPtr = 0;
 
     this.vars = {};
+    this.callStack = []; // where to continue after each running function
     this.output = '';
     this.steps = 0;
     this.halted = false;
@@ -522,6 +753,13 @@ export class UsagiVM {
     while (this.pc <= this.lastIdx && this.ast[this.pc].type === 'noop') this.pc++;
   }
 
+  /** Index of the statement after `pc`, past the 하아?하아? lines when a condition above them held */
+  _following(ran) {
+    let next = this.pc + 1;
+    while (next < this.lastIdx && (this.ast[next].type === 'noop' || (ran && this.ast[next].type === 'else'))) next++;
+    return next;
+  }
+
   /**
    * Execute one non-empty line step.
    */
@@ -545,18 +783,20 @@ export class UsagiVM {
     if (res.action === 'halt') {
       this.exitCode = res.exitCode;
       this.halted = true;
-    } else if (res.action === 'jump') {
-      this.pc = res.targetLine - 1;
-      if (this.pc < 0 || this.pc > this.lastIdx) {
-        this.halted = true;
-      } else {
-        this._skipBlank();
-      }
     } else {
-      this.pc++;
-      // Land on the next real statement so the debugger can point at it
-      this._skipBlank();
-      if (this.pc > this.lastIdx) this.halted = true;
+      // Landing on a real statement lets the debugger point at it
+      if (res.action === 'jump') {
+        this.pc = res.targetLine - 1;
+      } else if (res.action === 'call') {
+        this.callStack.push(this._following(res.ran));
+        this.pc = res.targetLine - 1;
+      } else if (res.action === 'return' && this.callStack.length > 0) {
+        this.pc = this.callStack.pop();
+      } else {
+        this.pc = this._following(res.ran);
+      }
+      if (this.pc < 0 || this.pc > this.lastIdx) this.halted = true;
+      else this._skipBlank();
     }
 
     return {
@@ -591,73 +831,46 @@ export function runUsagi(source, stdin = '', options = {}) {
 // Dialect Converter (ko <-> ja <-> en, preserving comments!)
 // =========================================================
 function replaceVarsInExpr(expr, targetDialect) {
+  return expr.replace(VARIABLES, m => varName(targetDialect, variableIndex(m)));
+}
+
+function convertStatement(s, targetDialect) {
   const d = DIALECTS[targetDialect];
-  return expr.replace(/하+|ハ+|(?:HA)+/gi, (m) => {
-    const count = m.toUpperCase().startsWith('HA') ? m.length / 2 : m.length;
-    return d.varToken.repeat(count);
-  });
+  const expr = text => replaceVarsInExpr(text, targetDialect);
+  const join = (...parts) => parts.filter(Boolean).join(' ');
+
+  if (isStartLine(s)) return d.start;
+  const st = readStatement(s);
+  switch (st?.type) {
+    case 'halt': return join(d.end, expr(st.rest));
+    case 'if': return join(`${join(d.ifKw, expr(st.cond))}?`, convertStatement(st.rest, targetDialect));
+    case 'else': return join(d.elseKw, convertStatement(st.rest, targetDialect));
+    case 'while': return join(d.whileKw, expr(st.rest));
+    case 'loopEnd': return d.loopEnd;
+    case 'break': return d.breakKw;
+    case 'func': return funcName(targetDialect, st.id);
+    case 'return': return d.funcEnd;
+    case 'call': return callName(targetDialect, st.id);
+    case 'goto': return join(d.gotoKw, expr(st.rest));
+    case 'printText': return join(d.printTextPrefix, st.rest);
+    case 'printChar': return join(d.printCharPrefix, expr(st.rest));
+    case 'printNum': return join(d.printNumPrefix, expr(st.rest));
+    case 'input':
+    case 'assign': {
+      const target = st.indirectExpr ? `${varName(targetDialect, 1)}[${expr(st.indirectExpr)}]` : varName(targetDialect, st.varIdx);
+      return join(target, st.type === 'input' ? d.input : expr(st.rhs));
+    }
+    default: return s;
+  }
 }
 
 export function convertStmt(rawLine, targetDialect) {
-  const d = DIALECTS[targetDialect];
-  // Preserve comment suffix if present
-  const norm = normalizeSymbols(rawLine);
-  const cutIdx = commentStart(norm);
-  const codePart = cutIdx === -1 ? norm : norm.slice(0, cutIdx);
-  const commentPart = cutIdx === -1 ? '' : rawLine.slice(cutIdx);
-
-  const leadingWS = (codePart.match(/^\s*/) || [''])[0];
-  const s = codePart.trim();
+  const { text, comment } = scanLine(rawLine);
+  const code = comment === -1 ? text : text.slice(0, comment);
+  const s = code.trim();
   if (!s) return rawLine;
-
-  const finish = (converted) => leadingWS + converted + (commentPart ? (converted ? ' ' + commentPart.trim() : commentPart) : '');
-
-  if (isStartLine(s)) return finish(d.start);
-  if (isEndFooter(s)) return finish(d.end);
-
-  const endMatch = s.match(/^(뿌릿|プリッ|PURIT)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
-  if (endMatch) {
-    const rest = replaceVarsInExpr(endMatch[2].trim(), targetDialect);
-    return finish(rest ? `${d.end} ${rest}` : d.end);
-  }
-
-  const ifMatch = s.match(/^(후웅|フゥン|FUUN)([\s\S]*?)\?([\s\S]*)$/i);
-  if (ifMatch) {
-    const cond = replaceVarsInExpr(ifMatch[2].trim(), targetDialect);
-    const inner = convertStmt(ifMatch[3].trim(), targetDialect);
-    return finish(`${d.ifKw}${cond ? ' ' + cond : ''}? ${inner}`);
-  }
-
-  const gotoMatch = s.match(/^(우나|ウナ|UNA)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
-  if (gotoMatch) {
-    return finish(`${d.gotoKw} ${replaceVarsInExpr(gotoMatch[2].trim(), targetDialect)}`);
-  }
-
-  const printCharMatch = s.match(/^(이~|イ~|II~)([\s\S]*)$/i);
-  if (printCharMatch) {
-    const rest = replaceVarsInExpr(printCharMatch[2].trim(), targetDialect);
-    return finish(rest ? `${d.printCharPrefix} ${rest}` : d.printCharPrefix);
-  }
-
-  const printNumMatch = s.match(/^(야하|ヤハ|YAHA)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
-  if (printNumMatch) {
-    const rest = replaceVarsInExpr(printNumMatch[2].trim(), targetDialect);
-    return finish(rest ? `${d.printNumPrefix} ${rest}` : d.printNumPrefix);
-  }
-
-  const assigned = parseAssign(s);
-  if (assigned) {
-    const kw = assigned.indirectExpr
-      ? `${d.assignHead}${d.assignUnit}[${replaceVarsInExpr(assigned.indirectExpr, targetDialect)}]`
-      : `${d.assignHead}${d.assignUnit.repeat(assigned.varIdx)}`;
-    if (isInputToken(assigned.rhs)) {
-      return finish(`${kw} ${d.input}`);
-    }
-    const rest = replaceVarsInExpr(assigned.rhs, targetDialect);
-    return finish(rest ? `${kw} ${rest}` : kw);
-  }
-
-  return rawLine;
+  const note = comment === -1 ? '' : ` ${rawLine.slice(comment).trim()}`;
+  return code.match(/^\s*/)[0] + convertStatement(s, targetDialect) + note;
 }
 
 export function convertCode(source, targetDialect) {
@@ -665,9 +878,9 @@ export function convertCode(source, targetDialect) {
   const single = oneLinerIndex(lines);
   return lines.map((line, i) => {
     if (i !== single) return convertStmt(line, targetDialect);
-    const cut = commentStart(normalizeSymbols(line));
-    const code = stripComment(line).split(';').map(s => convertStmt(s.trim(), targetDialect)).join('; ');
-    return cut === -1 ? code : `${code} ${line.slice(cut)}`;
+    const { comment } = scanLine(line);
+    const code = splitOneLiner(line).map(s => convertStmt(s, targetDialect)).join('; ');
+    return comment === -1 ? code : `${code} ${line.slice(comment)}`;
   }).join('\n');
 }
 
@@ -690,7 +903,7 @@ function minuses(n) { return '~'.repeat(n); }
 
 export function generateUsagiForText(text, dialect = 'ko') {
   const d = DIALECTS[dialect] || DIALECTS.ko;
-  const assign1 = d.assignHead + d.assignUnit;
+  const assign1 = varName(d.code, 1);
   const lines = [d.start];
   const chars = Array.from(text);
 
@@ -707,7 +920,7 @@ export function generateUsagiForText(text, dialect = 'ko') {
     if (prevVal !== null && Math.abs(n - prevVal) <= 10) {
       const diff = n - prevVal;
       const adj = diff === 0 ? '' : diff > 0 ? pluses(diff) : minuses(-diff);
-      lines.push(`${d.printCharPrefix} ${d.varToken}${adj}`);
+      lines.push(`${d.printCharPrefix} ${assign1}${adj}`);
       continue;
     }
 
@@ -726,13 +939,13 @@ export function generateUsagiForText(text, dialect = 'ko') {
       }
       if (bestRem === 0) {
         lines.push(`${assign1} ${pluses(bestA)} ${pluses(bestB)}`);
-        lines.push(`${d.printCharPrefix} ${d.varToken}`);
+        lines.push(`${d.printCharPrefix} ${assign1}`);
         prevVal = n;
       } else {
         const base = bestA * bestB;
         lines.push(`${assign1} ${pluses(bestA)} ${pluses(bestB)}`);
         const adj = bestRem > 0 ? pluses(bestRem) : minuses(-bestRem);
-        lines.push(`${d.printCharPrefix} ${d.varToken}${adj}`);
+        lines.push(`${d.printCharPrefix} ${assign1}${adj}`);
         prevVal = base;
       }
     } else {
@@ -753,10 +966,10 @@ export function generateUsagiForText(text, dialect = 'ko') {
       const base = bestA * bestB * bestC;
       lines.push(`${assign1} ${pluses(bestA)} ${pluses(bestB)} ${pluses(bestC)}`);
       if (bestRem === 0) {
-        lines.push(`${d.printCharPrefix} ${d.varToken}`);
+        lines.push(`${d.printCharPrefix} ${assign1}`);
       } else {
         const adj = bestRem > 0 ? pluses(bestRem) : minuses(-bestRem);
-        lines.push(`${d.printCharPrefix} ${d.varToken}${adj}`);
+        lines.push(`${d.printCharPrefix} ${assign1}${adj}`);
       }
       prevVal = base;
     }
