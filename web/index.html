@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UsagiGo v1.0 Playground (우사기고)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0f1117;
+      --card: #171a23;
+      --border: #2a2f3d;
+      --foreground: #f3f4f6;
+      --muted-foreground: #9ca3af;
+      --primary: #f59e0b;
+      --primary-foreground: #111827;
+      --error: #f87171;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #fffdf7;
+        --card: #ffffff;
+        --border: #e5e0d0;
+        --foreground: #1f2937;
+        --muted-foreground: #6b7280;
+        --primary: #f59e0b;
+        --primary-foreground: #111827;
+        --error: #dc2626;
+      }
+    }
+    @keyframes hop {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      35% { transform: translateY(-7px) rotate(-4deg); }
+      70% { transform: translateY(-3px) rotate(4deg); }
+    }
+    .usagi-hop { animation: hop 0.45s ease-in-out; }
+    textarea, pre, code { tab-size: 2; }
+    .editor-line-height {
+      line-height: 1.625rem;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 py-5 space-y-4 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="usagi-avatar" class="w-12 h-12 rounded-full bg-amber-400/20 border border-amber-500/40 flex items-center justify-center shrink-0 cursor-pointer select-none" title="야하!">
+          <svg viewBox="0 0 64 64" class="w-10 h-10" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="23" cy="17" rx="5.5" ry="14" transform="rotate(-10 23 17)" fill="#FDE68A" stroke="#B45309" stroke-width="2.2"/>
+            <ellipse cx="41" cy="17" rx="5.5" ry="14" transform="rotate(10 41 17)" fill="#FDE68A" stroke="#B45309" stroke-width="2.2"/>
+            <ellipse cx="23.5" cy="18" rx="2.3" ry="8" transform="rotate(-10 23.5 18)" fill="#FCA5A5" opacity="0.7"/>
+            <ellipse cx="40.5" cy="18" rx="2.3" ry="8" transform="rotate(10 40.5 18)" fill="#FCA5A5" opacity="0.7"/>
+            <ellipse cx="32" cy="40" rx="18" ry="15" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2"/>
+            <ellipse cx="20" cy="43" rx="3.2" ry="2" fill="#FDA4AF" opacity="0.75"/>
+            <ellipse cx="44" cy="43" rx="3.2" ry="2" fill="#FDA4AF" opacity="0.75"/>
+            <circle cx="25.5" cy="38" r="2.3" fill="#1F2937"/>
+            <circle cx="38.5" cy="38" r="2.3" fill="#1F2937"/>
+            <circle cx="26.2" cy="37.2" r="0.8" fill="#FFFFFF"/>
+            <circle cx="39.2" cy="37.2" r="0.8" fill="#FFFFFF"/>
+            <path d="M29 42.5 Q32 45.5 35 42.5" stroke="#1F2937" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg font-bold tracking-tight">UsagiGo</h1>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 font-semibold">v1.0 · 우사기고 · ウサギ語</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            쯔쯔 우라우라 ~ 뿌릿! 한·일·영 3개국어 호환 + 시각적 디버거를 갖춘 튜링 완전 밈 프로그래밍 언어
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="sound-btn" class="text-xs px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer" title="8비트 우사기 효과음 토글">
+          🔇 효과음 OFF
+        </button>
+        <div class="flex items-center gap-1 bg-[var(--background)] border border-[var(--border)] rounded-lg p-1 text-xs">
+          <button data-dialect="ko" class="dialect-btn px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer">🇰🇷 한국어</button>
+          <button data-dialect="ja" class="dialect-btn px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer">🇯🇵 日本語</button>
+          <button data-dialect="en" class="dialect-btn px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer">🇺🇸 English</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Text-to-Usagi Code Generator -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold">✨ 문장 → 우사기 코드 자동 생성기 (델타 최적화)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">한글·일본어·영어·이모지 어떤 문장이든 우사기 대사 코드로 압축 생성해 바로 실행합니다.</p>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input
+          id="gen-input"
+          type="text"
+          value="야하! 우사기고 v1.0 완성!"
+          placeholder="예: Hello World, 치이카와, ヤハ！"
+          class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+        />
+        <button
+          id="gen-btn"
+          class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-neutral-950 font-semibold text-sm transition cursor-pointer shrink-0"
+        >
+          코드 생성 + 실행!
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Workspace: Line-Numbered Editor + Debugger/Console -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+      <!-- Left: Code Editor with Line Gutter & Toolbar -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-semibold">📝 코드 에디터</h2>
+            <span class="text-xs text-[var(--muted-foreground)] font-mono">.usagi</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <select id="example-select" class="text-xs px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+              <option value="fibonacci">예제: 피보나치 수열 (10항)</option>
+              <option value="pyramid">예제: 별(*) 피라미드 5층</option>
+              <option value="gugudan">예제: 구구단 (2~9단 전체)</option>
+              <option value="factorial">예제: 팩토리얼 계산기 (입력 N!)</option>
+              <option value="countdown">예제: 5 → 1 카운트다운</option>
+              <option value="hello">예제: Hello, World!</option>
+              <option value="chiikawa">예제: 우사기 인사 (한글)</option>
+            </select>
+            <button id="oneline-btn" class="text-xs px-2.5 py-1.5 rounded-lg bg-[var(--background)] hover:bg-[var(--border)]/40 border border-[var(--border)] transition cursor-pointer" title="세미콜론(;) 원라이너 압축 / 펼치기">
+              한 줄 압축
+            </button>
+            <button id="share-btn" class="text-xs px-2.5 py-1.5 rounded-lg bg-[var(--background)] hover:bg-[var(--border)]/40 border border-[var(--border)] transition cursor-pointer" title="코드가 담긴 공유 링크 복사">
+              공유
+            </button>
+            <button id="copy-btn" class="text-xs px-2.5 py-1.5 rounded-lg bg-[var(--background)] hover:bg-[var(--border)]/40 border border-[var(--border)] transition cursor-pointer">
+              복사
+            </button>
+          </div>
+        </div>
+
+        <!-- Synced Line-Number Gutter + Textarea -->
+        <div class="relative flex rounded-lg bg-[var(--background)] border border-[var(--border)] overflow-hidden focus-within:ring-2 focus-within:ring-amber-500/50" style="height: 340px;">
+          <div
+            id="line-gutter"
+            class="w-12 py-3 px-1.5 bg-[var(--card)] border-r border-[var(--border)] text-right font-mono text-xs editor-line-height text-[var(--muted-foreground)] select-none overflow-hidden shrink-0"
+          ></div>
+          <textarea
+            id="code-editor"
+            spellcheck="false"
+            wrap="off"
+            class="flex-1 h-full font-mono text-sm editor-line-height py-3 px-3 bg-transparent text-[var(--foreground)] focus:outline-none resize-none overflow-auto"
+          ></textarea>
+        </div>
+
+        <!-- Stdin + Execution / Debugger Controls -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <label for="stdin-input" class="text-xs text-[var(--muted-foreground)] shrink-0">입력값(하아?):</label>
+            <input
+              id="stdin-input"
+              type="text"
+              value="5"
+              placeholder="예: 5 또는 10 20 (공백 구분)"
+              class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+            />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="run-btn"
+              class="flex-1 min-w-[110px] px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 font-semibold text-xs sm:text-sm transition cursor-pointer"
+            >
+              ▶ 전체 실행
+            </button>
+            <button
+              id="step-btn"
+              class="px-3 py-2 rounded-lg bg-[var(--background)] hover:bg-[var(--border)]/40 border border-[var(--border)] font-medium text-xs transition cursor-pointer"
+              title="한 줄씩 실행하며 줄 이동(우나)과 변수 변화를 확인합니다"
+            >
+              👣 한 줄 실행
+            </button>
+            <button
+              id="trace-btn"
+              class="px-3 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 border border-amber-500/30 font-medium text-xs transition cursor-pointer"
+              title="실행 흐름을 애니메이션으로 자동 추적합니다"
+            >
+              ⚡ 자동 추적
+            </button>
+            <button
+              id="reset-dbg-btn"
+              class="hidden px-2.5 py-2 rounded-lg bg-[var(--background)] hover:bg-[var(--border)]/40 border border-[var(--border)] text-[var(--muted-foreground)] text-xs transition cursor-pointer"
+            >
+              초기화
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Console Output & Live Memory Inspector -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-3 min-w-0">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-semibold">🖥️ 실행 결과</h2>
+            <span id="dbg-line-badge" class="hidden text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-300 font-mono">Line 1</span>
+          </div>
+          <span id="exec-meta" class="text-xs text-[var(--muted-foreground)] font-mono">대기 중</span>
+        </div>
+
+        <div id="output-box" class="flex-1 min-h-[210px] p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-sm whitespace-pre-wrap break-all overflow-auto"></div>
+
+        <!-- Live Memory / Variables Inspector -->
+        <div class="border-t border-[var(--border)] pt-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">실시간 메모리 상태 (하, 하하, 하하하, [인덱스])</span>
+            <span id="usagi-quote" class="text-xs font-semibold text-amber-600 dark:text-amber-300">쯔쯔 우라우라!</span>
+          </div>
+          <div id="vars-box" class="flex flex-wrap gap-1.5 text-xs font-mono">
+            <span class="text-[var(--muted-foreground)]">실행하면 변수가 여기에 표시됩니다.</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Complete Language Specification & Pro Tips Cheat Sheet -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold">📖 UsagiGo v1.0 공식 문법 레퍼런스 (3개국어 완벽 호환)</h2>
+        <span class="text-xs text-[var(--muted-foreground)]">주석: <code class="font-mono"># 메모</code> 또는 <code class="font-mono">// 메모</code> · 한 줄 작성: <code class="font-mono">;</code> 구분</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-1.5 pr-3">기능</th>
+              <th class="py-1.5 pr-3">🇰🇷 한국어</th>
+              <th class="py-1.5 pr-3">🇯🇵 日本語</th>
+              <th class="py-1.5 pr-3">🇺🇸 English</th>
+              <th class="py-1.5">동작 및 고급 패턴</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]/60 font-mono">
+            <tr>
+              <td class="py-1.5 pr-3 font-sans">시작 / 종료</td>
+              <td class="py-1.5 pr-3">쯔쯔 우라우라 / 뿌릿</td>
+              <td class="py-1.5 pr-3">ツツ ウラウラ / プリッ</td>
+              <td class="py-1.5 pr-3">TSUTSU URAURA / PURIT</td>
+              <td class="py-1.5 font-sans text-[var(--muted-foreground)]">첫 줄과 마지막 줄 필수 (중간 <code class="font-mono">뿌릿 [식]</code> 조기 종료 가능)</td>
+            </tr>
+            <tr>
+              <td class="py-1.5 pr-3 font-sans">수식 연산</td>
+              <td class="py-1.5 pr-3" colspan="3">! (+1) &nbsp; ~ (-1) &nbsp; 공백 (× 곱하기) &nbsp; 하!하하~ (변수 덧셈)</td>
+              <td class="py-1.5 font-sans text-[var(--muted-foreground)]"><code class="font-mono">!! !!!</code> = 6, <code class="font-mono">하!하하~</code> = 하 + 하하, <code class="font-mono">하 ~</code> = -하</td>
+            </tr>
+            <tr>
+              <td class="py-1.5 pr-3 font-sans">변수 / 배열 대입</td>
+              <td class="py-1.5 pr-3">푸루 !!! / 푸루[하] !</td>
+              <td class="py-1.5 pr-3">プル !!! / プル[ハ] !</td>
+              <td class="py-1.5 pr-3">PURU !!! / PURU[HA] !</td>
+              <td class="py-1.5 font-sans text-[var(--muted-foreground)]"><code class="font-mono">루</code> 개수번째 변수 저장 · <code class="font-mono">[식]</code>으로 동적 배열 인덱싱!</td>
+            </tr>
+            <tr>
+              <td class="py-1.5 pr-3 font-sans">변수 / 배열 참조</td>
+              <td class="py-1.5 pr-3">하, 하하 / [식]</td>
+              <td class="py-1.5 pr-3">ハ, ハハ / [식]</td>
+              <td class="py-1.5 pr-3">HA, HAHA / [expr]</td>
+              <td class="py-1.5 font-sans text-[var(--muted-foreground)]"><code class="font-mono">하</code>=1번, <code class="font-mono">하하</code>=2번, <code class="font-mono">[!!!!!]</code>=5번 메모리 값</td>
+            </tr>
+            <tr>
+              <td class="py-1.5 pr-3 font-sans">숫자 / 글자 출력</td>
+              <td class="py-1.5 pr-3">야하 하 / 이~ 하</td>
+              <td class="py-1.5 pr-3">ヤハ ハ / イ〜 ハ</td>
+              <td class="py-1.5 pr-3">YAHA HA / II~ HA</td>
+              <td class="py-1.5 font-sans text-[var(--muted-foreground)]">인라인 출력 (<code class="font-mono">이~</code> 뒤에 식이 없거나 0이면 줄바꿈 <code class="font-mono">\n</code>)</td>
+            </tr>
+            <tr>
+              <td class="py-1.5 pr-3 font-sans">숫자 입력</td>
+              <td class="py-1.5 pr-3">푸루 하아?</td>
+              <td class="py-1.5 pr-3">プル ハァ?</td>
+              <td class="py-1.5 pr-3">PURU HAA?</td>
+              <td class="py-1.5 font-sans text-[var(--muted-foreground)]">입력 정수를 읽어서 변수/배열에 저장</td>
+            </tr>
+            <tr>
+              <td class="py-1.5 pr-3 font-sans">조건문 / 점프</td>
+              <td class="py-1.5 pr-3">후웅 하? 뿌릿 / 우나 !!!</td>
+              <td class="py-1.5 pr-3">フゥン ハ? プリッ / ウナ !!!</td>
+              <td class="py-1.5 pr-3">FUUN HA? PURIT / UNA !!!</td>
+              <td class="py-1.5 font-sans text-[var(--muted-foreground)]">조건식이 0이면 실행 / 1-기반 줄 번호로 이동</td>
+            </tr>
+            <tr>
+              <td class="py-1.5 pr-3 font-sans">에러 메시지</td>
+              <td class="py-1.5 pr-3">뿌루루루!!</td>
+              <td class="py-1.5 pr-3">プルルル!!</td>
+              <td class="py-1.5 pr-3">PURURURU!!</td>
+              <td class="py-1.5 font-sans text-[var(--muted-foreground)]">문법 에러 · 무한루프 시 <code class="font-mono">뿌루루루루루루루루루루루루루!!</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-[var(--muted-foreground)] pb-2">
+      Unofficial, non-commercial fan-made esolang inspired by Chiikawa. Original character rights belong to Nagano / Chiikawa Committee.
+    </footer>
+
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. UsagiGo v1.0 Core VM, Validator, Converter & Generator
+    // =========================================================
+    const DIALECTS = {
+      ko: {
+        code: 'ko',
+        start: '쯔쯔 우라우라',
+        end: '뿌릿',
+        varToken: '하',
+        assignHead: '푸',
+        assignUnit: '루',
+        printNumPrefix: '야하',
+        printCharPrefix: '이~',
+        input: '하아?',
+        ifKw: '후웅',
+        gotoKw: '우나',
+        syntaxErr: '뿌루루루!!',
+        loopErr: '뿌루루루루루루루루루루루루루!!',
+        quotes: ['쯔쯔 우라우라!', '야하!', '우나!', '뿌루루루!!', '후웅?', '뿌릿!']
+      },
+      ja: {
+        code: 'ja',
+        start: 'ツツ ウラウラ',
+        end: 'プリッ',
+        varToken: 'ハ',
+        assignHead: 'プ',
+        assignUnit: 'ル',
+        printNumPrefix: 'ヤハ',
+        printCharPrefix: 'イ〜',
+        input: 'ハァ?',
+        ifKw: 'フゥン',
+        gotoKw: 'ウナ',
+        syntaxErr: 'プルルル!!',
+        loopErr: 'プルルルルルルルルルルルルル!!',
+        quotes: ['ツツ ウラウラ！', 'ヤハ！', 'ウナ！', 'プルルル!!', 'フゥン?', 'プリッ！']
+      },
+      en: {
+        code: 'en',
+        start: 'TSUTSU URAURA',
+        end: 'PURIT',
+        varToken: 'HA',
+        assignHead: 'PU',
+        assignUnit: 'RU',
+        printNumPrefix: 'YAHA',
+        printCharPrefix: 'II~',
+        input: 'HAA?',
+        ifKw: 'FUUN',
+        gotoKw: 'UNA',
+        syntaxErr: 'PURURURU!!',
+        loopErr: 'PURURURURURURURURURURURURU!!',
+        quotes: ['TSUTSU URAURA!', 'YAHA!', 'UNA!', 'PURURURU!!', 'FUUN?', 'PURIT!']
+      }
+    };
+
+    class UsagiError extends Error {
+      constructor(message, { kind = 'syntax', line = null, dialect = 'ko' } = {}) {
+        super(message);
+        this.name = 'UsagiError';
+        this.kind = kind;
+        this.line = line;
+        this.dialect = dialect;
+      }
+    }
+
+    let currentDialect = 'ko';
+
+    function stripComment(line) {
+      let out = line;
+      const hIdx = out.indexOf('#');
+      if (hIdx !== -1) out = out.slice(0, hIdx);
+      const sIdx = out.indexOf('//');
+      if (sIdx !== -1) out = out.slice(0, sIdx);
+      return out.trim();
+    }
+
+    function isStartLine(line) {
+      const norm = line.replace(/\s+/g, ' ').trim();
+      return norm === '쯔쯔 우라우라' || norm === 'ツツ ウラウラ' || norm.toUpperCase() === 'TSUTSU URAURA';
+    }
+    function isEndFooter(line) {
+      const norm = line.trim();
+      return norm === '뿌릿' || norm === 'プリッ' || norm.toUpperCase() === 'PURIT';
+    }
+    function isInputToken(rhs) {
+      const norm = rhs.replace(/\s+/g, '').trim();
+      return norm === '하아?' || norm === 'ハァ?' || norm === '하아？' || norm === 'ハァ？' || norm.toUpperCase() === 'HAA?';
+    }
+
+    function evalExpr(expr, vars, { dialect = 'ko', line = null } = {}) {
+      const trimmed = expr.trim();
+      if (!trimmed) return 0;
+
+      const factors = [];
+      let current = '';
+      let depth = 0;
+      for (let i = 0; i < trimmed.length; i++) {
+        const ch = trimmed[i];
+        if (ch === '[') {
+          depth++;
+          current += ch;
+        } else if (ch === ']') {
+          depth--;
+          if (depth < 0) throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
+          current += ch;
+        } else if (/\s/.test(ch) && depth === 0) {
+          if (current) { factors.push(current); current = ''; }
+        } else {
+          current += ch;
+        }
+      }
+      if (depth !== 0) throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
+      if (current) factors.push(current);
+
+      let product = 1;
+      for (const factor of factors) {
+        let sum = 0;
+        let i = 0;
+        while (i < factor.length) {
+          const ch = factor[i];
+          if (ch === '!') { sum += 1; i++; }
+          else if (ch === '~') { sum -= 1; i++; }
+          else if (ch === '하' || ch === 'ハ') {
+            let count = 0;
+            while (i < factor.length && factor[i] === ch) { count++; i++; }
+            sum += (vars[count] || 0);
+          } else if (factor.slice(i, i + 2).toUpperCase() === 'HA') {
+            let count = 0;
+            while (factor.slice(i, i + 2).toUpperCase() === 'HA') { count++; i += 2; }
+            sum += (vars[count] || 0);
+          } else if (ch === '[') {
+            let d = 1, j = i + 1;
+            while (j < factor.length && d > 0) {
+              if (factor[j] === '[') d++;
+              else if (factor[j] === ']') d--;
+              j++;
+            }
+            const idx = evalExpr(factor.slice(i + 1, j - 1), vars, { dialect, line });
+            sum += (vars[idx] || 0);
+            i = j;
+          } else {
+            throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
+          }
+        }
+        product *= sum;
+      }
+      return product;
+    }
+
+    function parseAssign(stmt) {
+      let m = stmt.match(/^(?:푸루|プル|PURU)\[([\s\S]+?)\]([\s\S]*)$/i);
+      if (m) return { indirectExpr: m[1].trim(), rhs: m[2].trim() };
+
+      m = stmt.match(/^푸(루+)(?=$|[\s!~하ハ\[])([\s\S]*)$/);
+      if (m) return { varIdx: m[1].length, rhs: m[2].trim() };
+
+      m = stmt.match(/^プ(ル+)(?=$|[\s!~하ハ\[])([\s\S]*)$/);
+      if (m) return { varIdx: m[1].length, rhs: m[2].trim() };
+
+      m = stmt.match(/^PU((?:RU)+)(?=$|[\s!~\[])/i);
+      if (m) return { varIdx: m[1].length / 2, rhs: stmt.slice(2 + m[1].length).trim() };
+
+      m = stmt.match(/^푸(루+)(하아[\?？])$/);
+      if (m) return { varIdx: m[1].length, rhs: m[2] };
+      m = stmt.match(/^プ(ル+)(ハァ[\?？])$/);
+      if (m) return { varIdx: m[1].length, rhs: m[2] };
+      m = stmt.match(/^PU((?:RU)+)(HAA\?)$/i);
+      if (m) return { varIdx: m[1].length / 2, rhs: m[2] };
+
+      return null;
+    }
+
+    function parseStatement(stmt, { dialect = 'ko', line = null } = {}) {
+      const s = stmt.trim();
+      if (!s) return { type: 'noop' };
+
+      const endMatch = s.match(/^(뿌릿|プリッ|PURIT)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
+      if (endMatch) return { type: 'halt', expr: endMatch[2].trim() };
+
+      const ifMatch = s.match(/^(후웅|フゥン|FUUN)([\s\S]*?)[\?？]([\s\S]*)$/i);
+      if (ifMatch) {
+        const condExpr = ifMatch[2].trim();
+        const thenRaw = ifMatch[3].trim();
+        if (!thenRaw) throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
+        return { type: 'if', condExpr, thenNode: parseStatement(thenRaw, { dialect, line }) };
+      }
+
+      const gotoMatch = s.match(/^(우나|ウナ|UNA)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
+      if (gotoMatch) {
+        const targetExpr = gotoMatch[2].trim();
+        if (!targetExpr) throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
+        return { type: 'goto', targetExpr };
+      }
+
+      const printCharMatch = s.match(/^(이~|イ〜|イ~|II~)([\s\S]*)$/i);
+      if (printCharMatch) return { type: 'printChar', expr: printCharMatch[2].trim() };
+
+      const printNumMatch = s.match(/^(야하|ヤハ|YAHA)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
+      if (printNumMatch) return { type: 'printNum', expr: printNumMatch[2].trim() };
+
+      const assigned = parseAssign(s);
+      if (assigned) {
+        if (isInputToken(assigned.rhs)) {
+          return { type: 'input', varIdx: assigned.varIdx ?? null, indirectExpr: assigned.indirectExpr ?? null };
+        }
+        return { type: 'assign', varIdx: assigned.varIdx ?? null, indirectExpr: assigned.indirectExpr ?? null, expr: assigned.rhs };
+      }
+
+      throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
+    }
+
+    class UsagiVM {
+      constructor(source, { stdin = '', dialect = 'ko', maxSteps = 100000 } = {}) {
+        this.dialect = dialect;
+        this.maxSteps = maxSteps;
+        this.rawLines = source.includes('\n')
+          ? source.replace(/\r\n/g, '\n').split('\n')
+          : source.split(';');
+        this.lines = this.rawLines.map(stripComment);
+
+        let firstIdx = this.lines.findIndex(l => l.length > 0);
+        let lastIdx = this.lines.length - 1;
+        while (lastIdx >= 0 && this.lines[lastIdx].length === 0) lastIdx--;
+
+        if (firstIdx === -1 || firstIdx === lastIdx) {
+          throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line: 1, dialect });
+        }
+        if (!isStartLine(this.lines[firstIdx])) {
+          throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line: firstIdx + 1, dialect });
+        }
+        if (!isEndFooter(this.lines[lastIdx])) {
+          throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line: lastIdx + 1, dialect });
+        }
+
+        this.ast = new Array(this.lines.length).fill(null);
+        this.ast[firstIdx] = { type: 'start' };
+        this.ast[lastIdx] = { type: 'halt', expr: '' };
+
+        for (let i = 0; i < this.lines.length; i++) {
+          if (i === firstIdx || i === lastIdx) continue;
+          if (!this.lines[i]) {
+            this.ast[i] = { type: 'noop' };
+          } else if (i < firstIdx || i > lastIdx) {
+            throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line: i + 1, dialect });
+          } else {
+            this.ast[i] = parseStatement(this.lines[i], { dialect, line: i + 1 });
+          }
+        }
+
+        for (let i = firstIdx + 1; i < lastIdx; i++) {
+          this._validateNodeExprs(this.ast[i], i + 1);
+        }
+
+        this.firstIdx = firstIdx;
+        this.lastIdx = lastIdx;
+        this.inputs = stdin.trim() ? stdin.trim().split(/[\s,]+/).map(v => parseInt(v, 10) || 0) : [];
+        this.inputPtr = 0;
+
+        this.vars = {};
+        this.output = '';
+        this.steps = 0;
+        this.halted = false;
+        this.exitCode = 0;
+        this.pc = firstIdx + 1;
+        while (this.pc <= this.lastIdx && (!this.ast[this.pc] || this.ast[this.pc].type === 'noop')) {
+          this.pc++;
+        }
+      }
+
+      _validateNodeExprs(node, line) {
+        if (!node) return;
+        const dummy = {};
+        if (node.expr) evalExpr(node.expr, dummy, { dialect: this.dialect, line });
+        if (node.condExpr) evalExpr(node.condExpr, dummy, { dialect: this.dialect, line });
+        if (node.targetExpr) evalExpr(node.targetExpr, dummy, { dialect: this.dialect, line });
+        if (node.indirectExpr) evalExpr(node.indirectExpr, dummy, { dialect: this.dialect, line });
+        if (node.thenNode) this._validateNodeExprs(node.thenNode, line);
+      }
+
+      _execNode(node, line) {
+        if (!node || node.type === 'noop' || node.type === 'start') return { action: 'next' };
+        if (node.type === 'halt') {
+          this.exitCode = node.expr ? evalExpr(node.expr, this.vars, { dialect: this.dialect, line }) : 0;
+          this.halted = true;
+          return { action: 'halt' };
+        }
+        if (node.type === 'if') {
+          const cond = evalExpr(node.condExpr, this.vars, { dialect: this.dialect, line });
+          return cond === 0 ? this._execNode(node.thenNode, line) : { action: 'next' };
+        }
+        if (node.type === 'goto') {
+          return { action: 'jump', targetLine: evalExpr(node.targetExpr, this.vars, { dialect: this.dialect, line }) };
+        }
+        if (node.type === 'printChar') {
+          const val = node.expr ? evalExpr(node.expr, this.vars, { dialect: this.dialect, line }) : 0;
+          let ch = '\n';
+          if (val !== 0) {
+            try { ch = String.fromCodePoint(val); } catch { ch = '?'; }
+          }
+          this.output += ch;
+          return { action: 'next', printed: true };
+        }
+        if (node.type === 'printNum') {
+          this.output += String(evalExpr(node.expr, this.vars, { dialect: this.dialect, line }));
+          return { action: 'next', printed: true };
+        }
+        if (node.type === 'input') {
+          const idx = node.indirectExpr ? evalExpr(node.indirectExpr, this.vars, { dialect: this.dialect, line }) : node.varIdx;
+          this.vars[idx] = this.inputPtr < this.inputs.length ? this.inputs[this.inputPtr++] : 0;
+          return { action: 'next', changedVar: idx };
+        }
+        if (node.type === 'assign') {
+          const idx = node.indirectExpr ? evalExpr(node.indirectExpr, this.vars, { dialect: this.dialect, line }) : node.varIdx;
+          this.vars[idx] = evalExpr(node.expr, this.vars, { dialect: this.dialect, line });
+          return { action: 'next', changedVar: idx };
+        }
+        return { action: 'next' };
+      }
+
+      step() {
+        while (!this.halted && this.pc <= this.lastIdx && (!this.ast[this.pc] || this.ast[this.pc].type === 'noop')) {
+          this.pc++;
+        }
+        if (this.halted || this.pc < 0 || this.pc > this.lastIdx) {
+          this.halted = true;
+          return { halted: true, executedLine: null, nextLine: null };
+        }
+        this.steps++;
+        if (this.steps > this.maxSteps) {
+          throw new UsagiError(DIALECTS[this.dialect].loopErr, { kind: 'loop', line: this.pc + 1, dialect: this.dialect });
+        }
+        const executedLine = this.pc + 1;
+        const res = this._execNode(this.ast[this.pc], executedLine);
+
+        if (res.action === 'halt') {
+          this.halted = true;
+        } else if (res.action === 'jump') {
+          this.pc = res.targetLine - 1;
+          if (this.pc < 0 || this.pc > this.lastIdx) this.halted = true;
+        } else {
+          this.pc++;
+          while (!this.halted && this.pc <= this.lastIdx && (!this.ast[this.pc] || this.ast[this.pc].type === 'noop')) {
+            this.pc++;
+          }
+          if (this.pc > this.lastIdx) this.halted = true;
+        }
+
+        return {
+          halted: this.halted,
+          executedLine,
+          nextLine: this.halted ? null : this.pc + 1,
+          changedVar: res.changedVar ?? null,
+          printed: !!res.printed
+        };
+      }
+
+      run() {
+        while (!this.halted) this.step();
+        return {
+          output: this.output,
+          vars: { ...this.vars },
+          steps: this.steps,
+          exitCode: this.exitCode
+        };
+      }
+    }
+
+    // =========================================================
+    // 2. Dialect Converter & One-Liner Packer
+    // =========================================================
+    function replaceVarsInExpr(expr, targetDialect) {
+      const d = DIALECTS[targetDialect];
+      return expr.replace(/하+|ハ+|(?:HA)+/gi, (m) => {
+        const count = m.toUpperCase().startsWith('HA') ? m.length / 2 : m.length;
+        return d.varToken.repeat(count);
+      });
+    }
+
+    function convertStmt(rawLine, targetDialect) {
+      const d = DIALECTS[targetDialect];
+      let codePart = rawLine;
+      let commentPart = '';
+      const hIdx = rawLine.indexOf('#');
+      const sIdx = rawLine.indexOf('//');
+      let cut = -1;
+      if (hIdx !== -1 && sIdx !== -1) cut = Math.min(hIdx, sIdx);
+      else if (hIdx !== -1) cut = hIdx;
+      else if (sIdx !== -1) cut = sIdx;
+      if (cut !== -1) {
+        codePart = rawLine.slice(0, cut);
+        commentPart = rawLine.slice(cut);
+      }
+
+      const s = codePart.trim();
+      if (!s) return rawLine;
+      const finish = (c) => c + (commentPart ? ' ' + commentPart.trim() : '');
+
+      if (isStartLine(s)) return finish(d.start);
+      if (isEndFooter(s)) return finish(d.end);
+
+      const endMatch = s.match(/^(뿌릿|プリッ|PURIT)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
+      if (endMatch) {
+        const rest = replaceVarsInExpr(endMatch[2].trim(), targetDialect);
+        return finish(rest ? `${d.end} ${rest}` : d.end);
+      }
+      const ifMatch = s.match(/^(후웅|フゥン|FUUN)([\s\S]*?)[\?？]([\s\S]*)$/i);
+      if (ifMatch) {
+        const cond = replaceVarsInExpr(ifMatch[2].trim(), targetDialect);
+        return finish(`${d.ifKw}${cond ? ' ' + cond : ''}? ${convertStmt(ifMatch[3].trim(), targetDialect)}`);
+      }
+      const gotoMatch = s.match(/^(우나|ウナ|UNA)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
+      if (gotoMatch) return finish(`${d.gotoKw} ${replaceVarsInExpr(gotoMatch[2].trim(), targetDialect)}`);
+
+      const printCharMatch = s.match(/^(이~|イ〜|イ~|II~)([\s\S]*)$/i);
+      if (printCharMatch) {
+        const rest = replaceVarsInExpr(printCharMatch[2].trim(), targetDialect);
+        return finish(rest ? `${d.printCharPrefix} ${rest}` : d.printCharPrefix);
+      }
+      const printNumMatch = s.match(/^(야하|ヤハ|YAHA)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
+      if (printNumMatch) {
+        const rest = replaceVarsInExpr(printNumMatch[2].trim(), targetDialect);
+        return finish(rest ? `${d.printNumPrefix} ${rest}` : d.printNumPrefix);
+      }
+      const assigned = parseAssign(s);
+      if (assigned) {
+        const kw = assigned.indirectExpr
+          ? `${d.assignHead}${d.assignUnit}[${replaceVarsInExpr(assigned.indirectExpr, targetDialect)}]`
+          : `${d.assignHead}${d.assignUnit.repeat(assigned.varIdx)}`;
+        if (isInputToken(assigned.rhs)) return finish(`${kw} ${d.input}`);
+        const rest = replaceVarsInExpr(assigned.rhs, targetDialect);
+        return finish(rest ? `${kw} ${rest}` : kw);
+      }
+      return rawLine;
+    }
+
+    function convertCode(source, targetDialect) {
+      if (!source.includes('\n') && source.includes(';')) {
+        return source.split(';').map(s => convertStmt(s.trim(), targetDialect)).join('; ');
+      }
+      return source.replace(/\r\n/g, '\n').split('\n').map(l => convertStmt(l, targetDialect)).join('\n');
+    }
+
+    function toggleOneLiner(source) {
+      if (!source.includes('\n') && source.includes(';')) {
+        return source.split(';').map(s => s.trim()).join('\n');
+      }
+      const stripped = source.replace(/\r\n/g, '\n').split('\n').map(stripComment);
+      while (stripped.length > 0 && stripped[stripped.length - 1] === '') stripped.pop();
+      return stripped.join('; ');
+    }
+
+    // =========================================================
+    // 3. Delta-Optimized Text -> Usagi Code Generator
+    // =========================================================
+    function pluses(n) { return '!'.repeat(n); }
+    function minuses(n) { return '~'.repeat(n); }
+
+    function generateUsagiForText(text, dialect) {
+      const d = DIALECTS[dialect];
+      const assign1 = d.assignHead + d.assignUnit;
+      const lines = [d.start];
+      let prevVal = null;
+
+      for (const ch of Array.from(text)) {
+        if (ch === '\n') { lines.push(d.printCharPrefix); continue; }
+        const n = ch.codePointAt(0);
+        if (prevVal !== null && Math.abs(n - prevVal) <= 10) {
+          const diff = n - prevVal;
+          const adj = diff === 0 ? '' : diff > 0 ? pluses(diff) : minuses(-diff);
+          lines.push(`${d.printCharPrefix} ${d.varToken}${adj}`);
+          continue;
+        }
+        if (n <= 14) {
+          lines.push(`${d.printCharPrefix} ${pluses(n)}`);
+        } else if (n <= 255) {
+          let bestA = 1, bestB = n, bestRem = 0, bestScore = Infinity;
+          const sq = Math.round(Math.sqrt(n));
+          for (let a = Math.max(2, sq - 5); a <= sq + 5; a++) {
+            const b = Math.max(1, Math.round(n / a));
+            const rem = n - a * b;
+            const score = a + b + Math.abs(rem) * 2;
+            if (score < bestScore) { bestScore = score; bestA = a; bestB = b; bestRem = rem; }
+          }
+          lines.push(`${assign1} ${pluses(bestA)} ${pluses(bestB)}`);
+          const adj = bestRem === 0 ? '' : bestRem > 0 ? pluses(bestRem) : minuses(-bestRem);
+          lines.push(`${d.printCharPrefix} ${d.varToken}${adj}`);
+          prevVal = bestA * bestB;
+        } else {
+          const cb = Math.max(2, Math.round(Math.cbrt(n)));
+          let bestA = cb, bestB = cb, bestC = cb, bestRem = n - cb * cb * cb, bestScore = Infinity;
+          for (let a = Math.max(2, cb - 5); a <= cb + 5; a++) {
+            const sq = Math.max(2, Math.round(Math.sqrt(n / a)));
+            for (let b = Math.max(2, sq - 4); b <= sq + 4; b++) {
+              const c = Math.max(1, Math.round(n / (a * b)));
+              const rem = n - a * b * c;
+              const score = a + b + c + Math.abs(rem) * 2;
+              if (score < bestScore) { bestScore = score; bestA = a; bestB = b; bestC = c; bestRem = rem; }
+            }
+          }
+          lines.push(`${assign1} ${pluses(bestA)} ${pluses(bestB)} ${pluses(bestC)}`);
+          const adj = bestRem === 0 ? '' : bestRem > 0 ? pluses(bestRem) : minuses(-bestRem);
+          lines.push(`${d.printCharPrefix} ${d.varToken}${adj}`);
+          prevVal = bestA * bestB * bestC;
+        }
+      }
+      lines.push(d.end);
+      return lines.join('\n');
+    }
+
+    // =========================================================
+    // 4. Built-in Algorithmic Examples (8 Programs!)
+    // =========================================================
+    const EXAMPLES_KO = {
+      fibonacci: [
+        '쯔쯔 우라우라',
+        '푸루 ! # a = 1',
+        '푸루루 ! # b = 1',
+        '푸루루루 !!!!!!!!!! # 10항 출력',
+        '야하 하',
+        '푸루루루 하하하~',
+        '후웅 하하하? 우나 !!!!!!!!!!!!!',
+        '이~ !!!!!!!! !!!! # 공백',
+        '푸루루루루 하!하하~ # next = a + b',
+        '푸루 하하 # a = b',
+        '푸루루 하하하하 # b = next',
+        '우나 !!!!!',
+        '이~',
+        '뿌릿'
+      ].join('\n'),
+
+      pyramid: [
+        '쯔쯔 우라우라',
+        '푸루 ! # 현재 층 = 1',
+        '푸루루 !!!!! # 총 5층',
+        '푸루루루 하 ~',
+        '푸루루루 하하!하하하~ # 공백 수 = 5 - 층',
+        '후웅 하하하? 우나 !! !!!!!',
+        '이~ !!!!!!!! !!!!',
+        '푸루루루 하하하~',
+        '우나 !!!!!!',
+        '푸루루루루 하 !!',
+        '푸루루루루 하하하하~ # 별 수 = 2*층 - 1',
+        '이~ !!!!!! !!!!!!! # * 출력',
+        '푸루루루루 하하하하~',
+        '후웅 하하하하? 우나 !!!! !!!!',
+        '우나 !!! !!!!',
+        '이~',
+        '푸루 하!',
+        '후웅 하~~~~~~? 뿌릿',
+        '우나 !!!!',
+        '뿌릿'
+      ].join('\n'),
+
+      gugudan: [
+        '쯔쯔 우라우라',
+        '푸루 !! # 2단부터 9단까지',
+        '푸루루루 !!!!!! !!!!!!!!!! # 60 (= 기호용)',
+        '푸루루 ! # 곱하는 수 1~9',
+        '야하 하',
+        '이~ !!!!!!!! !!!!',
+        '이~ !!!!!! !!!!!!!',
+        '이~ !!!!!!!! !!!!',
+        '야하 하하',
+        '이~ !!!!!!!! !!!!',
+        '이~ 하하하!',
+        '이~ !!!!!!!! !!!!',
+        '야하 하 하하',
+        '이~',
+        '푸루루 하하!',
+        '후웅 하하~~~~~~~~~~? 우나 !!! !!!!!!',
+        '우나 !!!!!',
+        '푸루 하!',
+        '후웅 하~~~~~~~~~~? 뿌릿',
+        '이~',
+        '우나 !!!!',
+        '뿌릿'
+      ].join('\n'),
+
+      factorial: [
+        '쯔쯔 우라우라',
+        '푸루 하아? # 입력값 N (아래 입력칸!)',
+        '푸루루 ! # 결과값 = 1',
+        '후웅 하? 우나 !!!!!!!!',
+        '푸루루 하 하하 # 결과 = N * 결과',
+        '푸루 하~ # N = N - 1',
+        '우나 !!!!',
+        '야하 하하',
+        '뿌릿'
+      ].join('\n'),
+
+      countdown: [
+        '쯔쯔 우라우라',
+        '푸루 !!!!!',
+        '야하 하',
+        '이~',
+        '푸루 하~',
+        '후웅 하? 뿌릿',
+        '우나 !!!',
+        '뿌릿'
+      ].join('\n'),
+
+      hello: generateUsagiForText('Hello, World!', 'ko'),
+      chiikawa: generateUsagiForText('쯔쯔 우라우라! 야하! 뿌릿!', 'ko')
+    };
+
+    // =========================================================
+    // 5. Original 8-Bit Web Audio Synthesizer (Zero Copyright!)
+    // =========================================================
+    let soundEnabled = false;
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, dur = 0.07, type = 'triangle', delay = 0, vol = 0.08) {
+      if (!soundEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const t0 = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(vol, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur);
+    }
+
+    function sfxYaha() {
+      playTone(587.33, 0.07, 'triangle', 0);
+      playTone(880.0, 0.11, 'triangle', 0.06);
+    }
+    function sfxStep() {
+      playTone(660, 0.04, 'sine', 0, 0.05);
+    }
+    function sfxPurururu() {
+      [320, 260, 310, 240, 290, 210].forEach((f, idx) => {
+        playTone(f, 0.055, 'sawtooth', idx * 0.045, 0.06);
+      });
+    }
+
+    // =========================================================
+    // 6. UI Wiring, Line Gutter & Visual Step Debugger
+    // =========================================================
+    const editor = document.getElementById('code-editor');
+    const lineGutter = document.getElementById('line-gutter');
+    const outputBox = document.getElementById('output-box');
+    const varsBox = document.getElementById('vars-box');
+    const execMeta = document.getElementById('exec-meta');
+    const dbgLineBadge = document.getElementById('dbg-line-badge');
+    const stdinInput = document.getElementById('stdin-input');
+    const exampleSelect = document.getElementById('example-select');
+    const genInput = document.getElementById('gen-input');
+    const genBtn = document.getElementById('gen-btn');
+    const runBtn = document.getElementById('run-btn');
+    const stepBtn = document.getElementById('step-btn');
+    const traceBtn = document.getElementById('trace-btn');
+    const resetDbgBtn = document.getElementById('reset-dbg-btn');
+    const onelineBtn = document.getElementById('oneline-btn');
+    const shareBtn = document.getElementById('share-btn');
+    const copyBtn = document.getElementById('copy-btn');
+    const soundBtn = document.getElementById('sound-btn');
+    const avatar = document.getElementById('usagi-avatar');
+    const quoteEl = document.getElementById('usagi-quote');
+    const dialectBtns = document.querySelectorAll('.dialect-btn');
+
+    let activeLine = null;
+    let errorLine = null;
+    let debugVM = null;
+    let traceTimer = null;
+
+    function renderGutter() {
+      const count = Math.max(1, editor.value.split('\n').length);
+      const html = [];
+      for (let i = 1; i <= count; i++) {
+        if (errorLine === i) {
+          html.push(`<div class="px-1 rounded bg-red-500/25 text-red-500 font-bold">✕ ${i}</div>`);
+        } else if (activeLine === i) {
+          html.push(`<div class="px-1 rounded bg-amber-500 text-neutral-950 font-bold">▶ ${i}</div>`);
+        } else {
+          html.push(`<div>${i}</div>`);
+        }
+      }
+      lineGutter.innerHTML = html.join('');
+      lineGutter.scrollTop = editor.scrollTop;
+    }
+
+    editor.addEventListener('scroll', () => { lineGutter.scrollTop = editor.scrollTop; });
+    editor.addEventListener('input', () => {
+      stopDebugSession();
+      errorLine = null;
+      renderGutter();
+    });
+
+    function hopUsagi() {
+      avatar.classList.remove('usagi-hop');
+      void avatar.offsetWidth;
+      avatar.classList.add('usagi-hop');
+      const quotes = DIALECTS[currentDialect].quotes;
+      quoteEl.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+    }
+
+    function renderVars(vars, changedIdx = null) {
+      const keys = Object.keys(vars).sort((a, b) => Number(a) - Number(b));
+      if (keys.length === 0) {
+        varsBox.innerHTML = '<span class="text-[var(--muted-foreground)]">사용된 변수 없음</span>';
+        return;
+      }
+      const vc = DIALECTS[currentDialect].varToken;
+      varsBox.innerHTML = keys.map(k => {
+        const num = Number(k);
+        const label = num >= 1 && num <= 6 ? `${vc.repeat(num)}(#${num})` : `[${num}]`;
+        const hi = changedIdx === num
+          ? 'bg-amber-500/25 border-amber-500 text-[var(--foreground)]'
+          : 'bg-[var(--background)] border-[var(--border)]';
+        return `<span class="px-2 py-0.5 rounded border transition ${hi}">${label} = <strong>${vars[k]}</strong></span>`;
+      }).join('');
+    }
+
+    function stopTraceTimer() {
+      if (traceTimer) {
+        clearInterval(traceTimer);
+        traceTimer = null;
+      }
+      traceBtn.textContent = '⚡ 자동 추적';
+    }
+
+    function stopDebugSession() {
+      stopTraceTimer();
+      debugVM = null;
+      activeLine = null;
+      dbgLineBadge.classList.add('hidden');
+      resetDbgBtn.classList.add('hidden');
+      renderGutter();
+    }
+
+    function handleUsagiError(err) {
+      stopDebugSession();
+      hopUsagi();
+      sfxPurururu();
+      errorLine = err.line || null;
+      renderGutter();
+      outputBox.classList.add('text-[var(--error)]');
+      const lineTag = err.line ? `\n\n[Line ${err.line}]` : '';
+      outputBox.textContent = '❌ ' + err.message + lineTag;
+      execMeta.textContent = err.line ? `오류 (Line ${err.line})` : '오류 발생';
+    }
+
+    function executeFull() {
+      stopDebugSession();
+      errorLine = null;
+      const t0 = performance.now();
+      try {
+        const vm = new UsagiVM(editor.value, { stdin: stdinInput.value, dialect: currentDialect });
+        const res = vm.run();
+        const dt = (performance.now() - t0).toFixed(2);
+        hopUsagi();
+        sfxYaha();
+        outputBox.classList.remove('text-[var(--error)]');
+        outputBox.textContent = res.output || '(출력 없음)';
+        execMeta.textContent = `완료 · ${res.steps} 스텝 · ${dt}ms`;
+        renderVars(res.vars);
+        renderGutter();
+      } catch (err) {
+        handleUsagiError(err);
+      }
+    }
+
+    function doSingleStep() {
+      errorLine = null;
+      try {
+        if (!debugVM || debugVM.halted) {
+          outputBox.classList.remove('text-[var(--error)]');
+          debugVM = new UsagiVM(editor.value, { stdin: stdinInput.value, dialect: currentDialect });
+          outputBox.textContent = '';
+          resetDbgBtn.classList.remove('hidden');
+          dbgLineBadge.classList.remove('hidden');
+          activeLine = debugVM.pc + 1;
+          dbgLineBadge.textContent = `대기: Line ${activeLine}`;
+          execMeta.textContent = `디버그 시작`;
+          renderVars(debugVM.vars);
+          renderGutter();
+          sfxStep();
+          return;
+        }
+
+        const stepRes = debugVM.step();
+        sfxStep();
+        outputBox.textContent = debugVM.output || '(아직 출력 없음)';
+        renderVars(debugVM.vars, stepRes.changedVar);
+
+        if (stepRes.halted) {
+          activeLine = stepRes.executedLine;
+          dbgLineBadge.textContent = `종료 (${DIALECTS[currentDialect].end})`;
+          execMeta.textContent = `디버그 완료 · 총 ${debugVM.steps} 스텝`;
+          stopTraceTimer();
+          hopUsagi();
+        } else {
+          activeLine = stepRes.nextLine;
+          dbgLineBadge.textContent = `다음: Line ${activeLine}`;
+          execMeta.textContent = `실행 중 · ${debugVM.steps} 스텝`;
+          // Auto-scroll editor to active line
+          const targetScroll = Math.max(0, (activeLine - 5) * 26);
+          editor.scrollTop = targetScroll;
+          lineGutter.scrollTop = targetScroll;
+        }
+        renderGutter();
+      } catch (err) {
+        handleUsagiError(err);
+      }
+    }
+
+    stepBtn.addEventListener('click', () => {
+      stopTraceTimer();
+      doSingleStep();
+    });
+
+    traceBtn.addEventListener('click', () => {
+      if (traceTimer) {
+        stopTraceTimer();
+        return;
+      }
+      if (!debugVM || debugVM.halted) {
+        doSingleStep();
+      }
+      if (!debugVM || debugVM.halted) return;
+      traceBtn.textContent = '⏸ 추적 일시정지';
+      traceTimer = setInterval(() => {
+        if (!debugVM || debugVM.halted) {
+          stopTraceTimer();
+          return;
+        }
+        doSingleStep();
+      }, 130);
+    });
+
+    resetDbgBtn.addEventListener('click', () => {
+      stopDebugSession();
+      execMeta.textContent = '디버그 초기화됨';
+    });
+
+    function updateDialectButtons() {
+      dialectBtns.forEach(btn => {
+        const active = btn.dataset.dialect === currentDialect;
+        btn.className = active
+          ? 'dialect-btn px-2.5 py-1.5 rounded-md font-semibold transition cursor-pointer bg-amber-500 text-neutral-950'
+          : 'dialect-btn px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+      });
+    }
+
+    dialectBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.dialect;
+        if (next === currentDialect) return;
+        currentDialect = next;
+        updateDialectButtons();
+        editor.value = convertCode(editor.value, currentDialect);
+        executeFull();
+      });
+    });
+
+    exampleSelect.addEventListener('change', () => {
+      const key = exampleSelect.value;
+      const base = EXAMPLES_KO[key] || EXAMPLES_KO.fibonacci;
+      // Ensure multi-line editor mode
+      onelineBtn.textContent = '한 줄 압축';
+      editor.value = convertCode(base, currentDialect);
+      if (key === 'factorial' && !stdinInput.value.trim()) stdinInput.value = '5';
+      executeFull();
+    });
+
+    onelineBtn.addEventListener('click', () => {
+      const isOne = !editor.value.includes('\n') && editor.value.includes(';');
+      editor.value = toggleOneLiner(editor.value);
+      onelineBtn.textContent = isOne ? '한 줄 압축' : '여러 줄 펼치기';
+      renderGutter();
+    });
+
+    shareBtn.addEventListener('click', async () => {
+      try {
+        const payload = btoa(encodeURIComponent(JSON.stringify({ d: currentDialect, c: editor.value })));
+        const url = `${location.origin}${location.pathname}#usagi=${payload}`;
+        history.replaceState(null, '', `#usagi=${payload}`);
+        await navigator.clipboard.writeText(url);
+        shareBtn.textContent = '링크 복사됨!';
+        setTimeout(() => shareBtn.textContent = '공유', 1300);
+      } catch {
+        shareBtn.textContent = 'URL 갱신됨!';
+        setTimeout(() => shareBtn.textContent = '공유', 1300);
+      }
+    });
+
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? '🔊 효과음 ON' : '🔇 효과음 OFF';
+      if (soundEnabled) sfxYaha();
+    });
+
+    genBtn.addEventListener('click', () => {
+      const txt = genInput.value || '야하!';
+      editor.value = generateUsagiForText(txt, currentDialect);
+      onelineBtn.textContent = '한 줄 압축';
+      executeFull();
+    });
+
+    genInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') genBtn.click(); });
+    runBtn.addEventListener('click', executeFull);
+    avatar.addEventListener('click', () => { sfxYaha(); hopUsagi(false); });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(editor.value);
+      } catch {
+        editor.select();
+        document.execCommand('copy');
+      }
+      copyBtn.textContent = '복사됨!';
+      setTimeout(() => copyBtn.textContent = '복사', 1200);
+    });
+
+    // Init (restore from share hash if present, otherwise load Fibonacci!)
+    updateDialectButtons();
+    if (location.hash.startsWith('#usagi=')) {
+      try {
+        const parsed = JSON.parse(decodeURIComponent(atob(location.hash.slice(7))));
+        if (parsed && DIALECTS[parsed.d] && typeof parsed.c === 'string') {
+          currentDialect = parsed.d;
+          updateDialectButtons();
+          editor.value = parsed.c;
+        }
+      } catch {}
+    }
+    if (!editor.value) {
+      exampleSelect.value = 'fibonacci';
+      editor.value = EXAMPLES_KO.fibonacci;
+    }
+    renderGutter();
+    executeFull();
+  </script>
+</body>
+</html>

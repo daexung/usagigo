@@ -1,0 +1,152 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  runUsagi,
+  UsagiVM,
+  UsagiError,
+  convertCode,
+  generateUsagiForText,
+  toOneLiner
+} from '../src/index.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const examplesDir = path.join(__dirname, '..', 'examples');
+
+test('basic arithmetic (!, ~, space multiplication, variable addition 하!하하~)', () => {
+  const code = [
+    '쯔쯔 우라우라',
+    '푸루 !!!',          // 하 = 3
+    '푸루루 !!!!',       // 하하 = 4
+    '야하 하!하하~',     // 3 + 4 = 7
+    '이~ !!!!!!!! !!!!', // ' '
+    '야하 하 하하',      // 3 * 4 = 12
+    '뿌릿'
+  ].join('\n');
+  const res = runUsagi(code);
+  assert.equal(res.output, '7 12');
+});
+
+test('indirect array memory access 푸루[식] and [식]', () => {
+  const code = [
+    '쯔쯔 우라우라',
+    '푸루 !!!!!',          // idx = 5
+    '푸루[하] !!! !!!!',   // vars[5] = 12
+    '야하 [!!!!!]',        // vars[5] => 12
+    '뿌릿'
+  ].join('\n');
+  const res = runUsagi(code);
+  assert.equal(res.output, '12');
+});
+
+test('strict syntax error returns pure Usagi 뿌루루루!! with exact line number', () => {
+  const badHeader = '안녕\n야하 !\n뿌릿';
+  assert.throws(
+    () => runUsagi(badHeader),
+    (err) => err instanceof UsagiError && err.message === '뿌루루루!!' && err.line === 1
+  );
+
+  const badStmt = [
+    '쯔쯔 우라우라',
+    '푸루 !!!',
+    '이상한명령어 !!!',
+    '뿌릿'
+  ].join('\n');
+  assert.throws(
+    () => runUsagi(badStmt),
+    (err) => err instanceof UsagiError && err.message === '뿌루루루!!' && err.line === 3
+  );
+});
+
+test('infinite loop guard returns pure Usagi 뿌루루루루루루루루루루루루루!!', () => {
+  const loopCode = [
+    '쯔쯔 우라우라',
+    '우나 !!',
+    '뿌릿'
+  ].join('\n');
+  assert.throws(
+    () => runUsagi(loopCode, '', { maxSteps: 200 }),
+    (err) => err instanceof UsagiError && err.message === '뿌루루루루루루루루루루루루루!!' && err.kind === 'loop'
+  );
+});
+
+test('steppable UsagiVM debugger steps accurately across jumps', () => {
+  const code = [
+    '쯔쯔 우라우라',
+    '푸루 !!',
+    '야하 하',
+    '푸루 하~',
+    '후웅 하? 뿌릿',
+    '우나 !!!',
+    '뿌릿'
+  ].join('\n');
+  const vm = new UsagiVM(code);
+  const visited = [];
+  while (!vm.halted) {
+    const s = vm.step();
+    visited.push(s.executedLine);
+  }
+  assert.equal(vm.output, '21');
+  assert.deepEqual(visited, [2, 3, 4, 5, 6, 3, 4, 5]);
+});
+
+test('all examples run and produce identical output across KO, JA, EN, and one-liner mode', () => {
+  const countdown = fs.readFileSync(path.join(examplesDir, 'countdown.usagi'), 'utf8');
+  assert.equal(runUsagi(countdown).output, '5\n4\n3\n2\n1\n');
+  assert.equal(runUsagi(convertCode(countdown, 'ja')).output, '5\n4\n3\n2\n1\n');
+  assert.equal(runUsagi(convertCode(countdown, 'en')).output, '5\n4\n3\n2\n1\n');
+  assert.equal(runUsagi(toOneLiner(countdown)).output, '5\n4\n3\n2\n1\n');
+
+  const fib = fs.readFileSync(path.join(examplesDir, 'fibonacci.usagi'), 'utf8');
+  assert.equal(runUsagi(fib).output, '1 1 2 3 5 8 13 21 34 55\n');
+  assert.equal(runUsagi(convertCode(fib, 'ja')).output, '1 1 2 3 5 8 13 21 34 55\n');
+  assert.equal(runUsagi(convertCode(fib, 'en')).output, '1 1 2 3 5 8 13 21 34 55\n');
+
+  const pyramid = fs.readFileSync(path.join(examplesDir, 'pyramid.usagi'), 'utf8');
+  const expectedPyramid = [
+    '    *',
+    '   ***',
+    '  *****',
+    ' *******',
+    '*********',
+    ''
+  ].join('\n');
+  assert.equal(runUsagi(pyramid).output, expectedPyramid);
+  assert.equal(runUsagi(convertCode(pyramid, 'ja')).output, expectedPyramid);
+  assert.equal(runUsagi(convertCode(pyramid, 'en')).output, expectedPyramid);
+
+  const fact = fs.readFileSync(path.join(examplesDir, 'factorial.usagi'), 'utf8');
+  assert.equal(runUsagi(fact, '5').output, '120');
+  assert.equal(runUsagi(fact, '0').output, '1');
+  assert.equal(runUsagi(convertCode(fact, 'en'), '6').output, '720');
+
+  const gugudan = fs.readFileSync(path.join(examplesDir, 'gugudan.usagi'), 'utf8');
+  const guguOut = runUsagi(gugudan).output;
+  assert.ok(guguOut.startsWith('2 * 1 = 2\n2 * 2 = 4\n'));
+  assert.ok(guguOut.trimEnd().endsWith('9 * 9 = 81'));
+});
+
+test('text-to-Usagi generator supports multilingual text and emojis across dialects', () => {
+  for (const lang of ['ko', 'ja', 'en']) {
+    const sample = '✨ 야하! ヤハ! Usagi 123!';
+    const generated = generateUsagiForText(sample, lang);
+    assert.equal(runUsagi(generated).output, sample);
+  }
+});
+
+test('mixed KO/JA/EN polyglot chaos program executes seamlessly', () => {
+  const mixed = [
+    '쯔쯔 우라우라',
+    '푸루 !!!!!',
+    'ヤハ HA',
+    'II~',
+    'PURU ハ~',
+    'フゥン 하? PURIT',
+    'UNA !!!',
+    'プリッ'
+  ].join('\n');
+  assert.equal(runUsagi(mixed).output, '5\n4\n3\n2\n1\n');
+});
+

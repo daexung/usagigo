@@ -1,0 +1,40 @@
+{
+  "name": "usagigo",
+  "version": "1.0.0",
+  "description": "쯔쯔 우라우라! UsagiGo (우사기고 · ウサギ語) — Chiikawa Usagi-inspired trilingual esoteric programming language (KR / JP / EN)",
+  "type": "module",
+  "main": "./src/index.js",
+  "bin": {
+    "usagigo": "./bin/usagi.js",
+    "usagi": "./bin/usagi.js"
+  },
+  "files": [
+    "src",
+    "bin",
+    "examples",
+    "web",
+    "assets",
+    "README.md",
+    "README.ja.md",
+    "README.en.md",
+    "SPEC.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "node ./bin/usagi.js"
+  },
+  "keywords": [
+    "esolang",
+    "programming-language",
+    "chiikawa",
+    "usagi",
+    "usagigo",
+    "우사기고",
+    "ウサギ語",
+    "치이카와",
+    "ちいかわ",
+    "うさぎ"
+  ],
+  "license": "MIT"
+}
