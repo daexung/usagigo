@@ -9,6 +9,8 @@ import {
   UsagiError,
   convertCode,
   generateUsagiForText,
+  isOneLiner,
+  toMultiLine,
   toOneLiner
 } from '../src/index.js';
 
@@ -150,3 +152,48 @@ test('mixed KO/JA/EN polyglot chaos program executes seamlessly', () => {
   assert.equal(runUsagi(mixed).output, '5\n4\n3\n2\n1\n');
 });
 
+
+test('integers are exact at any size', () => {
+  const fact = fs.readFileSync(path.join(examplesDir, 'factorial.usagi'), 'utf8');
+  assert.equal(runUsagi(fact, '30').output, '265252859812191058636308480000000');
+  assert.equal(runUsagi('쯔쯔 우라우라; 푸루 하아?; 야하 하!; 뿌릿', '-9007199254740993').output, '-9007199254740992');
+});
+
+test('a runaway squaring loop stops with an overflow error', () => {
+  assert.throws(
+    () => runUsagi('쯔쯔 우라우라\n푸루 !!\n푸루 하 하\n우나 !!!\n뿌릿'),
+    (err) => err instanceof UsagiError && err.kind === 'overflow' && err.line === 3
+  );
+});
+
+test('nested brackets work on both sides of an assignment', () => {
+  const code = '쯔쯔 우라우라\n푸루 !!!\n푸루[[!]] !!!!!\n야하 [[!]]\n야하 [!!!]\n뿌릿';
+  assert.equal(runUsagi(code).output, '55');
+  assert.equal(runUsagi(convertCode(code, 'en')).output, '55');
+  assert.throws(() => runUsagi('쯔쯔 우라우라\n푸루[[!] !!\n뿌릿'), UsagiError);
+});
+
+test('full-width symbols from Japanese IMEs are accepted', () => {
+  const code = 'ツツ　ウラウラ\nプル　！！！　＃ メモ！\nヤハ　ハ～\nイ～\nフゥン　ハ～～～？　ヤハ　ハ〜〜\nプル［！！］　！\nヤハ ［！！］\nプリッ';
+  assert.equal(runUsagi(code).output, '2\n11');
+  assert.equal(runUsagi(convertCode(code, 'ko')).output, '2\n11');
+  assert.match(convertCode(code, 'ko'), /＃ メモ！/);
+  assert.equal(runUsagi('ツツ ウラウラ；ヤハ ！！；プリッ').output, '2');
+});
+
+test('one-liners survive a final newline, comments and conversion', () => {
+  const src = fs.readFileSync(path.join(examplesDir, 'countdown.usagi'), 'utf8');
+  const packed = toOneLiner(src) + ' # a; b\n';
+  assert.ok(isOneLiner(packed));
+  assert.equal(runUsagi(packed).output, '5\n4\n3\n2\n1\n');
+  assert.equal(runUsagi(convertCode(packed, 'ja')).output, '5\n4\n3\n2\n1\n');
+  assert.equal(runUsagi(toMultiLine(packed)).output, '5\n4\n3\n2\n1\n');
+  assert.ok(!isOneLiner(src));
+});
+
+test('the Playground imports only names that the core exports', async () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
+  const names = html.match(/import \{([^}]+)\} from '\.\/usagi-core\.js'/)[1].split(',').map(n => n.trim());
+  const core = await import('../src/index.js');
+  for (const name of names) assert.ok(name in core, `${name} is not exported`);
+});

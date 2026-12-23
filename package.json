@@ -12,6 +12,7 @@
     "src",
     "bin",
     "examples",
+    "scripts",
     "web",
     "assets",
     "README.md",
@@ -22,7 +23,8 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.js",
-    "start": "node ./bin/usagi.js"
+    "start": "node ./bin/usagi.js",
+    "web": "node scripts/serve-web.js"
   },
   "keywords": [
     "esolang",

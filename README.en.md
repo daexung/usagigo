@@ -27,7 +27,34 @@
 
 ---
 
-## UNA YAHA
+## Start in three lines
+
+Open with `TSUTSU URAURA`, say your piece, close with `PURIT`. This one prints `6`.
+
+```text
+TSUTSU URAURA
+YAHA !! !!!     # 2 × 3 = 6
+PURIT
+```
+
+<a href="https://daexung.github.io/usagigo/"><img src="assets/playground.png" alt="The UsagiGo Playground showing code, output and variable memory side by side" width="760" /></a>
+
+### One rule: joined adds, spaced multiplies
+
+`!` is +1, `~` is -1 and `HA` is variable 1. With HA = 5:
+
+| Code | Calculation | Result |
+| :--- | :--- | :--- |
+| `HA!!` | 5 + 1 + 1 | 7 |
+| `HA !!` | 5 × 2 | 10 |
+| `HA~` | 5 - 1 | 4 |
+| `HA ~` | 5 × (-1) | -5 |
+
+A single space changes the meaning, so watch out.
+
+---
+
+## UNA YAHA (Example: star pyramid)
 
 URA URA URAYAHA
 <table>
@@ -134,6 +161,13 @@ usagi gen "Hello, Usagi!" --lang en
 # Convert between dialects (ko | ja | en)
 usagi convert examples/pyramid.usagi --to en
 
+# Pass input for HAA? (either way works)
+echo 5 | usagi examples/factorial.usagi
+usagi examples/factorial.usagi --stdin "5"
+
+# Pack a program into a one-liner
+usagi oneline examples/countdown.usagi > one.usagi
+
 # Start interactive REPL
 usagi repl --lang en
 ```
@@ -161,6 +195,8 @@ Every program starts with **`TSUTSU URAURA`** and ends with **`PURIT`**. (Extens
 | **Jump (`goto`)** | `UNA [expr]` | `우나 [식]` | `ウナ [式]` | Jumps to 1-based line number |
 | **Comments / 1-line** | `#`, `//` / `;` | Same | Same | End-of-line comments / `;` one-liners |
 
+Integers are exact at any size. Full-width symbols such as `！` `～` `？` `［］` work too.
+
 ### 2. UsagiGo Arithmetic Tips
 - **Addition (`A + B`)**: `HA!HAHA~` → `HA + 1 + HAHA - 1` = **`HA + HAHA`**
 - **Negation (`-A`)**: `HA ~` → `HA × (-1)` = **`-HA`**
@@ -178,8 +214,16 @@ Every program starts with **`TSUTSU URAURA`** and ends with **`PURIT`**. (Extens
 | **Rust / Go / C / C++** | Welcome | PRs welcome! |
 | **VS Code Syntax Highlighting** | Welcome | PRs welcome! |
 
-See [`SPEC.md`](SPEC.md) for the full specification. Ports to other languages, bug reports, and Stars
+See [`SPEC.md`](SPEC.md) for the full specification. Ports to other languages, bug reports, and Stars are all welcome!
+
+The Playground loads the same `src/index.js` as the CLI. To run it from a clone, use the command below and open `http://localhost:8080`.
+
+```bash
+npm run web
+```
 
 ---
+
+> This is an unofficial, non-commercial fan project. Rights to Chiikawa and Usagi belong to Nagano and the Chiikawa Committee, and the MIT License does not cover the character artwork.
 
 MIT License · Made with `YAHA!`

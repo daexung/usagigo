@@ -59,7 +59,7 @@ export class UsagiError extends Error {
   constructor(message, { kind = 'syntax', line = null, dialect = 'ko' } = {}) {
     super(message);
     this.name = 'UsagiError';
-    this.kind = kind; // 'syntax' | 'loop'
+    this.kind = kind; // 'syntax' | 'loop' | 'overflow'
     this.line = line; // 1-based line number
     this.dialect = dialect;
   }
@@ -71,14 +71,52 @@ export function detectDialect(source) {
   return 'ko';
 }
 
+// Japanese IMEs type full-width symbols. Every mapping is one character to one
+// character, so positions in the normalized text match the original.
+const FULLWIDTH = {
+  '！': '!', '～': '~', '〜': '~', '？': '?', '；': ';', '＃': '#', '［': '[', '］': ']', '　': ' '
+};
+
+export function normalizeSymbols(text) {
+  return text.replace(/[！～〜？；＃［］　]/g, ch => FULLWIDTH[ch]);
+}
+
+function commentStart(normalizedLine) {
+  return normalizedLine.search(/#|\/\//);
+}
+
 export function stripComment(line) {
   // Supports # comment and // comment
-  let out = line;
-  const hashIdx = out.indexOf('#');
-  if (hashIdx !== -1) out = out.slice(0, hashIdx);
-  const slashIdx = out.indexOf('//');
-  if (slashIdx !== -1) out = out.slice(0, slashIdx);
-  return out.trim();
+  const norm = normalizeSymbols(line);
+  const cut = commentStart(norm);
+  return (cut === -1 ? norm : norm.slice(0, cut)).trim();
+}
+
+function splitLines(source) {
+  return source.replace(/\r\n/g, '\n').split('\n');
+}
+
+/**
+ * A program is a one-liner when a single line holds all its code, separated by
+ * ';'. Blank and comment-only lines around it (such as a final newline) are fine.
+ * Returns the index of that line, or -1.
+ */
+function oneLinerIndex(lines) {
+  const used = lines.map(stripComment).flatMap((l, i) => (l ? [i] : []));
+  return used.length === 1 && stripComment(lines[used[0]]).includes(';') ? used[0] : -1;
+}
+
+export function isOneLiner(source) {
+  return oneLinerIndex(splitLines(source)) !== -1;
+}
+
+/** Split source into statements with comments removed. Index + 1 is the line number. */
+export function splitStatements(source) {
+  const lines = splitLines(source);
+  const single = oneLinerIndex(lines);
+  return single === -1
+    ? lines.map(stripComment)
+    : stripComment(lines[single]).split(';').map(l => l.trim());
 }
 
 export function isStartLine(line) {
@@ -93,11 +131,19 @@ export function isEndFooter(line) {
 
 export function isInputToken(rhs) {
   const norm = rhs.replace(/\s+/g, '').trim();
-  return norm === '하아?' || norm === 'ハァ?' || norm === '하아？' || norm === 'ハァ？' || norm.toUpperCase() === 'HAA?';
+  return norm === '하아?' || norm === 'ハァ?' || norm.toUpperCase() === 'HAA?';
+}
+
+// Integers are unbounded, but a squaring loop would freeze the host long before
+// the engine gives up, so values past 2^1,000,000 (about 300,000 digits) stop.
+const MAX_MAGNITUDE = 1n << 1000000n;
+
+function readCell(vars, idx) {
+  return vars[idx] ?? 0n;
 }
 
 /**
- * Evaluate an Usagi-lang arithmetic expression:
+ * Evaluate an Usagi-lang arithmetic expression to a BigInt:
  * - Space separates multiplication factors: A B => A * B
  * - Within a factor:
  *   - '!' => +1
@@ -107,7 +153,7 @@ export function isInputToken(rhs) {
  */
 export function evalExpr(expr, vars, { dialect = 'ko', line = null } = {}) {
   const trimmed = expr.trim();
-  if (!trimmed) return 0;
+  if (!trimmed) return 0n;
 
   // Split into whitespace-separated multiplication factors, keeping [...] blocks intact
   const factors = [];
@@ -138,17 +184,17 @@ export function evalExpr(expr, vars, { dialect = 'ko', line = null } = {}) {
   }
   if (current) factors.push(current);
 
-  let product = 1;
+  let product = 1n;
   for (const factor of factors) {
-    let sum = 0;
+    let sum = 0n;
     let i = 0;
     while (i < factor.length) {
       const ch = factor[i];
       if (ch === '!') {
-        sum += 1;
+        sum += 1n;
         i++;
       } else if (ch === '~') {
-        sum -= 1;
+        sum -= 1n;
         i++;
       } else if (ch === '하' || ch === 'ハ') {
         let count = 0;
@@ -156,14 +202,14 @@ export function evalExpr(expr, vars, { dialect = 'ko', line = null } = {}) {
           count++;
           i++;
         }
-        sum += (vars[count] || 0);
+        sum += readCell(vars, count);
       } else if (factor.slice(i, i + 2).toUpperCase() === 'HA') {
         let count = 0;
         while (factor.slice(i, i + 2).toUpperCase() === 'HA') {
           count++;
           i += 2;
         }
-        sum += (vars[count] || 0);
+        sum += readCell(vars, count);
       } else if (ch === '[') {
         let d = 1;
         let j = i + 1;
@@ -174,13 +220,16 @@ export function evalExpr(expr, vars, { dialect = 'ko', line = null } = {}) {
         }
         const inner = factor.slice(i + 1, j - 1);
         const idx = evalExpr(inner, vars, { dialect, line });
-        sum += (vars[idx] || 0);
+        sum += readCell(vars, idx);
         i = j;
       } else {
         throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
       }
     }
     product *= sum;
+    if (product > MAX_MAGNITUDE || product < -MAX_MAGNITUDE) {
+      throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'overflow', line, dialect });
+    }
   }
   return product;
 }
@@ -192,9 +241,18 @@ export function evalExpr(expr, vars, { dialect = 'ko', line = null } = {}) {
  */
 export function parseAssign(stmt) {
   // Indirect indexing: 푸루[expr] rhs / プル[expr] rhs / PURU[expr] rhs
-  let m = stmt.match(/^(?:푸루|プル|PURU)\[([\s\S]+?)\]([\s\S]*)$/i);
+  let m = stmt.match(/^(?:푸루|プル|PURU)\[/i);
   if (m) {
-    return { indirectExpr: m[1].trim(), rhs: m[2].trim() };
+    const open = m[0].length - 1;
+    let depth = 0;
+    for (let i = open; i < stmt.length; i++) {
+      if (stmt[i] === '[') depth++;
+      else if (stmt[i] === ']' && --depth === 0) {
+        const indirectExpr = stmt.slice(open + 1, i).trim();
+        return indirectExpr ? { indirectExpr, rhs: stmt.slice(i + 1).trim() } : null;
+      }
+    }
+    return null;
   }
   m = stmt.match(/^푸(루+)(?=$|[\s!~하ハ\[])([\s\S]*)$/);
   if (m) return { varIdx: m[1].length, rhs: m[2].trim() };
@@ -208,9 +266,9 @@ export function parseAssign(stmt) {
     return { varIdx: m[1].length / 2, rhs: stmt.slice(kwLen).trim() };
   }
   // Also allow attached input like 푸루하아?
-  m = stmt.match(/^푸(루+)(하아[\?？])$/);
+  m = stmt.match(/^푸(루+)(하아\?)$/);
   if (m) return { varIdx: m[1].length, rhs: m[2] };
-  m = stmt.match(/^プ(ル+)(ハァ[\?？])$/);
+  m = stmt.match(/^プ(ル+)(ハァ\?)$/);
   if (m) return { varIdx: m[1].length, rhs: m[2] };
   m = stmt.match(/^PU((?:RU)+)(HAA\?)$/i);
   if (m) return { varIdx: m[1].length / 2, rhs: m[2] };
@@ -222,7 +280,7 @@ export function parseAssign(stmt) {
  * Parse a single stripped statement into an AST node (validates syntax!)
  */
 export function parseStatement(stmt, { dialect = 'ko', line = null } = {}) {
-  const s = stmt.trim();
+  const s = normalizeSymbols(stmt).trim();
   if (!s) return { type: 'noop' };
 
   // END / HALT with optional exit code: 뿌릿 [expr]
@@ -232,7 +290,7 @@ export function parseStatement(stmt, { dialect = 'ko', line = null } = {}) {
   }
 
   // IF: 후웅 [cond]? [cmd]
-  const ifMatch = s.match(/^(후웅|フゥン|FUUN)([\s\S]*?)[\?？]([\s\S]*)$/i);
+  const ifMatch = s.match(/^(후웅|フゥン|FUUN)([\s\S]*?)\?([\s\S]*)$/i);
   if (ifMatch) {
     const condExpr = ifMatch[2].trim();
     const thenRaw = ifMatch[3].trim();
@@ -254,7 +312,7 @@ export function parseStatement(stmt, { dialect = 'ko', line = null } = {}) {
   }
 
   // PRINT CHAR: 이~ [expr]
-  const printCharMatch = s.match(/^(이~|イ〜|イ~|II~)([\s\S]*)$/i);
+  const printCharMatch = s.match(/^(이~|イ~|II~)([\s\S]*)$/i);
   if (printCharMatch) {
     return { type: 'printChar', expr: printCharMatch[2].trim() };
   }
@@ -286,8 +344,63 @@ export function parseStatement(stmt, { dialect = 'ko', line = null } = {}) {
   throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
 }
 
+function parseInputs(stdin) {
+  if (Array.isArray(stdin)) return stdin.map(v => parseInteger(String(v)));
+  const text = String(stdin ?? '').trim();
+  return text ? text.split(/[\s,]+/).map(parseInteger) : [];
+}
+
+/** Leading integer of a token as a BigInt, 0n when there is none. */
+export function parseInteger(token) {
+  const m = token.trim().match(/^[+-]?\d+/);
+  return m ? BigInt(m[0]) : 0n;
+}
+
 /**
- * Steppable Virtual Machine for Usagi-lang (powers both fast run & interactive debugger)
+ * Execute one parsed statement. `ctx` holds { vars, dialect, output, readInput() }.
+ * Returns { action: 'next' | 'jump' | 'halt', ... }.
+ */
+export function executeNode(node, ctx, line = null) {
+  const evaluate = expr => evalExpr(expr, ctx.vars, { dialect: ctx.dialect, line });
+  const target = () => String(node.indirectExpr ? evaluate(node.indirectExpr) : node.varIdx);
+  const print = (text) => {
+    ctx.output += text;
+    return { action: 'next', outputDelta: text };
+  };
+
+  switch (node?.type) {
+    case 'halt':
+      return { action: 'halt', exitCode: Number(evaluate(node.expr)) };
+    case 'if':
+      return evaluate(node.condExpr) === 0n ? executeNode(node.thenNode, ctx, line) : { action: 'next' };
+    case 'goto':
+      return { action: 'jump', targetLine: Number(evaluate(node.targetExpr)) };
+    case 'printChar': {
+      const val = evaluate(node.expr);
+      if (val === 0n) return print('\n');
+      return print(val > 0n && val <= 0x10ffffn ? String.fromCodePoint(Number(val)) : '?');
+    }
+    case 'printNum':
+      return print(String(evaluate(node.expr)));
+    case 'input': {
+      const idx = target();
+      ctx.vars[idx] = ctx.readInput();
+      return { action: 'next', changedVar: idx };
+    }
+    case 'assign': {
+      const idx = target();
+      ctx.vars[idx] = evaluate(node.expr);
+      return { action: 'next', changedVar: idx };
+    }
+    default:
+      return { action: 'next' };
+  }
+}
+
+/**
+ * Steppable Virtual Machine for Usagi-lang (powers the CLI, the fast run and the
+ * Playground debugger). Cells in `vars` are BigInts. `onInput` is called for
+ * `하아?` once `stdin` is used up and may return a number, BigInt or string.
  */
 export class UsagiVM {
   constructor(source, { stdin = '', dialect = null, maxSteps = 100000, onInput = null } = {}) {
@@ -295,12 +408,7 @@ export class UsagiVM {
     this.maxSteps = maxSteps;
     this.onInput = onInput;
 
-    const rawLines = source.includes('\n')
-      ? source.replace(/\r\n/g, '\n').split('\n')
-      : source.split(';');
-
-    this.rawLines = rawLines;
-    this.lines = rawLines.map(stripComment);
+    this.lines = splitStatements(source);
 
     let firstIdx = this.lines.findIndex(l => l.length > 0);
     let lastIdx = this.lines.length - 1;
@@ -355,9 +463,7 @@ export class UsagiVM {
 
     this.firstIdx = firstIdx;
     this.lastIdx = lastIdx;
-    this.inputs = typeof stdin === 'string'
-      ? (stdin.trim() ? stdin.trim().split(/[\s,]+/).map(v => parseInt(v, 10) || 0) : [])
-      : Array.isArray(stdin) ? stdin.map(v => Number(v) || 0) : [];
+    this.inputs = parseInputs(stdin);
     this.inputPtr = 0;
 
     this.vars = {};
@@ -366,6 +472,7 @@ export class UsagiVM {
     this.halted = false;
     this.exitCode = 0;
     this.pc = firstIdx + 1; // 0-based line index
+    this._skipBlank();
   }
 
   _validateNodeExprs(node, line) {
@@ -378,79 +485,24 @@ export class UsagiVM {
     if (node.thenNode) this._validateNodeExprs(node.thenNode, line);
   }
 
-  _execNode(node, line) {
-    if (!node || node.type === 'noop' || node.type === 'start') {
-      return { action: 'next' };
-    }
-    if (node.type === 'halt') {
-      this.exitCode = node.expr ? evalExpr(node.expr, this.vars, { dialect: this.dialect, line }) : 0;
-      this.halted = true;
-      return { action: 'halt' };
-    }
-    if (node.type === 'if') {
-      const cond = evalExpr(node.condExpr, this.vars, { dialect: this.dialect, line });
-      if (cond === 0) {
-        return this._execNode(node.thenNode, line);
-      }
-      return { action: 'next' };
-    }
-    if (node.type === 'goto') {
-      const targetLine = evalExpr(node.targetExpr, this.vars, { dialect: this.dialect, line });
-      return { action: 'jump', targetLine };
-    }
-    if (node.type === 'printChar') {
-      const val = node.expr ? evalExpr(node.expr, this.vars, { dialect: this.dialect, line }) : 0;
-      let ch = '\n';
-      if (val !== 0) {
-        try {
-          ch = String.fromCodePoint(val);
-        } catch {
-          ch = '?';
-        }
-      }
-      this.output += ch;
-      return { action: 'next', outputDelta: ch };
-    }
-    if (node.type === 'printNum') {
-      const val = evalExpr(node.expr, this.vars, { dialect: this.dialect, line });
-      const s = String(val);
-      this.output += s;
-      return { action: 'next', outputDelta: s };
-    }
-    if (node.type === 'input') {
-      const idx = node.indirectExpr
-        ? evalExpr(node.indirectExpr, this.vars, { dialect: this.dialect, line })
-        : node.varIdx;
-      let val = 0;
-      if (this.inputPtr < this.inputs.length) {
-        val = this.inputs[this.inputPtr++];
-      } else if (typeof this.onInput === 'function') {
-        val = Number(this.onInput()) || 0;
-      }
-      this.vars[idx] = val;
-      return { action: 'next' };
-    }
-    if (node.type === 'assign') {
-      const idx = node.indirectExpr
-        ? evalExpr(node.indirectExpr, this.vars, { dialect: this.dialect, line })
-        : node.varIdx;
-      this.vars[idx] = evalExpr(node.expr, this.vars, { dialect: this.dialect, line });
-      return { action: 'next' };
-    }
-    return { action: 'next' };
+  readInput() {
+    if (this.inputPtr < this.inputs.length) return this.inputs[this.inputPtr++];
+    return this.onInput ? parseInteger(String(this.onInput() ?? '')) : 0n;
+  }
+
+  _skipBlank() {
+    while (this.pc <= this.lastIdx && this.ast[this.pc].type === 'noop') this.pc++;
   }
 
   /**
    * Execute one non-empty line step.
    */
   step() {
-    // Skip empty/comment lines without burning step budget
-    while (!this.halted && this.pc <= this.lastIdx && (!this.ast[this.pc] || this.ast[this.pc].type === 'noop')) {
-      this.pc++;
-    }
+    // Blank and comment lines never use up a step
+    if (!this.halted) this._skipBlank();
     if (this.halted || this.pc < 0 || this.pc > this.lastIdx) {
       this.halted = true;
-      return { halted: true, line: this.pc + 1 };
+      return { halted: true, executedLine: null, nextLine: null, changedVar: null, outputDelta: '' };
     }
 
     this.steps++;
@@ -464,21 +516,22 @@ export class UsagiVM {
 
     const executedLine = this.pc + 1;
     const node = this.ast[this.pc];
-    const res = this._execNode(node, executedLine);
+    const res = executeNode(node, this, executedLine);
 
     if (res.action === 'halt') {
+      this.exitCode = res.exitCode;
       this.halted = true;
     } else if (res.action === 'jump') {
       this.pc = res.targetLine - 1;
       if (this.pc < 0 || this.pc > this.lastIdx) {
         this.halted = true;
+      } else {
+        this._skipBlank();
       }
     } else {
       this.pc++;
-      // Advance past trailing blanks so debugger lands on next real statement
-      while (!this.halted && this.pc <= this.lastIdx && (!this.ast[this.pc] || this.ast[this.pc].type === 'noop')) {
-        this.pc++;
-      }
+      // Land on the next real statement so the debugger can point at it
+      this._skipBlank();
       if (this.pc > this.lastIdx) this.halted = true;
     }
 
@@ -486,6 +539,7 @@ export class UsagiVM {
       halted: this.halted,
       executedLine,
       nextLine: this.halted ? null : this.pc + 1,
+      changedVar: res.changedVar ?? null,
       outputDelta: res.outputDelta || ''
     };
   }
@@ -523,19 +577,10 @@ function replaceVarsInExpr(expr, targetDialect) {
 export function convertStmt(rawLine, targetDialect) {
   const d = DIALECTS[targetDialect];
   // Preserve comment suffix if present
-  let codePart = rawLine;
-  let commentPart = '';
-  const hashIdx = rawLine.indexOf('#');
-  const slashIdx = rawLine.indexOf('//');
-  let cutIdx = -1;
-  if (hashIdx !== -1 && slashIdx !== -1) cutIdx = Math.min(hashIdx, slashIdx);
-  else if (hashIdx !== -1) cutIdx = hashIdx;
-  else if (slashIdx !== -1) cutIdx = slashIdx;
-
-  if (cutIdx !== -1) {
-    codePart = rawLine.slice(0, cutIdx);
-    commentPart = rawLine.slice(cutIdx);
-  }
+  const norm = normalizeSymbols(rawLine);
+  const cutIdx = commentStart(norm);
+  const codePart = cutIdx === -1 ? norm : norm.slice(0, cutIdx);
+  const commentPart = cutIdx === -1 ? '' : rawLine.slice(cutIdx);
 
   const leadingWS = (codePart.match(/^\s*/) || [''])[0];
   const s = codePart.trim();
@@ -552,7 +597,7 @@ export function convertStmt(rawLine, targetDialect) {
     return finish(rest ? `${d.end} ${rest}` : d.end);
   }
 
-  const ifMatch = s.match(/^(후웅|フゥン|FUUN)([\s\S]*?)[\?？]([\s\S]*)$/i);
+  const ifMatch = s.match(/^(후웅|フゥン|FUUN)([\s\S]*?)\?([\s\S]*)$/i);
   if (ifMatch) {
     const cond = replaceVarsInExpr(ifMatch[2].trim(), targetDialect);
     const inner = convertStmt(ifMatch[3].trim(), targetDialect);
@@ -564,7 +609,7 @@ export function convertStmt(rawLine, targetDialect) {
     return finish(`${d.gotoKw} ${replaceVarsInExpr(gotoMatch[2].trim(), targetDialect)}`);
   }
 
-  const printCharMatch = s.match(/^(이~|イ〜|イ~|II~)([\s\S]*)$/i);
+  const printCharMatch = s.match(/^(이~|イ~|II~)([\s\S]*)$/i);
   if (printCharMatch) {
     const rest = replaceVarsInExpr(printCharMatch[2].trim(), targetDialect);
     return finish(rest ? `${d.printCharPrefix} ${rest}` : d.printCharPrefix);
@@ -592,21 +637,25 @@ export function convertStmt(rawLine, targetDialect) {
 }
 
 export function convertCode(source, targetDialect) {
-  if (!source.includes('\n') && source.includes(';')) {
-    return source.split(';').map(s => convertStmt(s.trim(), targetDialect)).join('; ');
-  }
-  return source.replace(/\r\n/g, '\n').split('\n').map(line => convertStmt(line, targetDialect)).join('\n');
+  const lines = splitLines(source);
+  const single = oneLinerIndex(lines);
+  return lines.map((line, i) => {
+    if (i !== single) return convertStmt(line, targetDialect);
+    const cut = commentStart(normalizeSymbols(line));
+    const code = stripComment(line).split(';').map(s => convertStmt(s.trim(), targetDialect)).join('; ');
+    return cut === -1 ? code : `${code} ${line.slice(cut)}`;
+  }).join('\n');
 }
 
 export function toOneLiner(source) {
-  const stripped = source
-    .replace(/\r\n/g, '\n')
-    .split('\n')
-    .map(stripComment);
-  while (stripped.length > 0 && stripped[stripped.length - 1] === '') {
-    stripped.pop();
-  }
-  return stripped.join('; ');
+  const statements = splitStatements(source);
+  while (statements.length > 0 && statements[statements.length - 1] === '') statements.pop();
+  return statements.join('; ');
+}
+
+/** Spread a one-liner over several lines; line numbers stay the same. */
+export function toMultiLine(source) {
+  return splitStatements(source).join('\n');
 }
 
 // =========================================================

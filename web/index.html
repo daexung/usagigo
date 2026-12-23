@@ -385,517 +385,16 @@
     <p lang="en">Unofficial, non-commercial fan-made esolang inspired by Chiikawa. Original character rights belong to Nagano / Chiikawa Committee.</p>
   </footer>
 
-  <script>
-    // =========================================================
-    // 1. UsagiGo v1.0 Core VM, Validator, Converter & Generator
-    // =========================================================
-    const DIALECTS = {
-      ko: {
-        code: 'ko',
-        start: '쯔쯔 우라우라',
-        end: '뿌릿',
-        varToken: '하',
-        assignHead: '푸',
-        assignUnit: '루',
-        printNumPrefix: '야하',
-        printCharPrefix: '이~',
-        input: '하아?',
-        ifKw: '후웅',
-        gotoKw: '우나',
-        syntaxErr: '뿌루루루!!',
-        loopErr: '뿌루루루루루루루루루루루루루!!',
-        quotes: ['쯔쯔 우라우라!', '야하!', '우나!', '뿌루루루!!', '후웅?', '뿌릿!']
-      },
-      ja: {
-        code: 'ja',
-        start: 'ツツ ウラウラ',
-        end: 'プリッ',
-        varToken: 'ハ',
-        assignHead: 'プ',
-        assignUnit: 'ル',
-        printNumPrefix: 'ヤハ',
-        printCharPrefix: 'イ〜',
-        input: 'ハァ?',
-        ifKw: 'フゥン',
-        gotoKw: 'ウナ',
-        syntaxErr: 'プルルル!!',
-        loopErr: 'プルルルルルルルルルルルルル!!',
-        quotes: ['ツツ ウラウラ！', 'ヤハ！', 'ウナ！', 'プルルル!!', 'フゥン?', 'プリッ！']
-      },
-      en: {
-        code: 'en',
-        start: 'TSUTSU URAURA',
-        end: 'PURIT',
-        varToken: 'HA',
-        assignHead: 'PU',
-        assignUnit: 'RU',
-        printNumPrefix: 'YAHA',
-        printCharPrefix: 'II~',
-        input: 'HAA?',
-        ifKw: 'FUUN',
-        gotoKw: 'UNA',
-        syntaxErr: 'PURURURU!!',
-        loopErr: 'PURURURURURURURURURURURURU!!',
-        quotes: ['TSUTSU URAURA!', 'YAHA!', 'UNA!', 'PURURURU!!', 'FUUN?', 'PURIT!']
-      }
-    };
-
-    class UsagiError extends Error {
-      constructor(message, { kind = 'syntax', line = null, dialect = 'ko' } = {}) {
-        super(message);
-        this.name = 'UsagiError';
-        this.kind = kind;
-        this.line = line;
-        this.dialect = dialect;
-      }
-    }
+  <!-- usagi-core.js is src/index.js: `npm run web` serves it, the Pages workflow copies it. -->
+  <script type="module">
+    import {
+      DIALECTS, UsagiVM, convertCode, generateUsagiForText, isOneLiner, toMultiLine, toOneLiner
+    } from './usagi-core.js';
 
     let currentDialect = 'ko';
 
-    function stripComment(line) {
-      let out = line;
-      const hIdx = out.indexOf('#');
-      if (hIdx !== -1) out = out.slice(0, hIdx);
-      const sIdx = out.indexOf('//');
-      if (sIdx !== -1) out = out.slice(0, sIdx);
-      return out.trim();
-    }
-
-    function isStartLine(line) {
-      const norm = line.replace(/\s+/g, ' ').trim();
-      return norm === '쯔쯔 우라우라' || norm === 'ツツ ウラウラ' || norm.toUpperCase() === 'TSUTSU URAURA';
-    }
-    function isEndFooter(line) {
-      const norm = line.trim();
-      return norm === '뿌릿' || norm === 'プリッ' || norm.toUpperCase() === 'PURIT';
-    }
-    function isInputToken(rhs) {
-      const norm = rhs.replace(/\s+/g, '').trim();
-      return norm === '하아?' || norm === 'ハァ?' || norm === '하아？' || norm === 'ハァ？' || norm.toUpperCase() === 'HAA?';
-    }
-
-    function evalExpr(expr, vars, { dialect = 'ko', line = null } = {}) {
-      const trimmed = expr.trim();
-      if (!trimmed) return 0;
-
-      const factors = [];
-      let current = '';
-      let depth = 0;
-      for (let i = 0; i < trimmed.length; i++) {
-        const ch = trimmed[i];
-        if (ch === '[') {
-          depth++;
-          current += ch;
-        } else if (ch === ']') {
-          depth--;
-          if (depth < 0) throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
-          current += ch;
-        } else if (/\s/.test(ch) && depth === 0) {
-          if (current) { factors.push(current); current = ''; }
-        } else {
-          current += ch;
-        }
-      }
-      if (depth !== 0) throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
-      if (current) factors.push(current);
-
-      let product = 1;
-      for (const factor of factors) {
-        let sum = 0;
-        let i = 0;
-        while (i < factor.length) {
-          const ch = factor[i];
-          if (ch === '!') { sum += 1; i++; }
-          else if (ch === '~') { sum -= 1; i++; }
-          else if (ch === '하' || ch === 'ハ') {
-            let count = 0;
-            while (i < factor.length && factor[i] === ch) { count++; i++; }
-            sum += (vars[count] || 0);
-          } else if (factor.slice(i, i + 2).toUpperCase() === 'HA') {
-            let count = 0;
-            while (factor.slice(i, i + 2).toUpperCase() === 'HA') { count++; i += 2; }
-            sum += (vars[count] || 0);
-          } else if (ch === '[') {
-            let d = 1, j = i + 1;
-            while (j < factor.length && d > 0) {
-              if (factor[j] === '[') d++;
-              else if (factor[j] === ']') d--;
-              j++;
-            }
-            const idx = evalExpr(factor.slice(i + 1, j - 1), vars, { dialect, line });
-            sum += (vars[idx] || 0);
-            i = j;
-          } else {
-            throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
-          }
-        }
-        product *= sum;
-      }
-      return product;
-    }
-
-    function parseAssign(stmt) {
-      let m = stmt.match(/^(?:푸루|プル|PURU)\[([\s\S]+?)\]([\s\S]*)$/i);
-      if (m) return { indirectExpr: m[1].trim(), rhs: m[2].trim() };
-
-      m = stmt.match(/^푸(루+)(?=$|[\s!~하ハ\[])([\s\S]*)$/);
-      if (m) return { varIdx: m[1].length, rhs: m[2].trim() };
-
-      m = stmt.match(/^プ(ル+)(?=$|[\s!~하ハ\[])([\s\S]*)$/);
-      if (m) return { varIdx: m[1].length, rhs: m[2].trim() };
-
-      m = stmt.match(/^PU((?:RU)+)(?=$|[\s!~\[])/i);
-      if (m) return { varIdx: m[1].length / 2, rhs: stmt.slice(2 + m[1].length).trim() };
-
-      m = stmt.match(/^푸(루+)(하아[\?？])$/);
-      if (m) return { varIdx: m[1].length, rhs: m[2] };
-      m = stmt.match(/^プ(ル+)(ハァ[\?？])$/);
-      if (m) return { varIdx: m[1].length, rhs: m[2] };
-      m = stmt.match(/^PU((?:RU)+)(HAA\?)$/i);
-      if (m) return { varIdx: m[1].length / 2, rhs: m[2] };
-
-      return null;
-    }
-
-    function parseStatement(stmt, { dialect = 'ko', line = null } = {}) {
-      const s = stmt.trim();
-      if (!s) return { type: 'noop' };
-
-      const endMatch = s.match(/^(뿌릿|プリッ|PURIT)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
-      if (endMatch) return { type: 'halt', expr: endMatch[2].trim() };
-
-      const ifMatch = s.match(/^(후웅|フゥン|FUUN)([\s\S]*?)[\?？]([\s\S]*)$/i);
-      if (ifMatch) {
-        const condExpr = ifMatch[2].trim();
-        const thenRaw = ifMatch[3].trim();
-        if (!thenRaw) throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
-        return { type: 'if', condExpr, thenNode: parseStatement(thenRaw, { dialect, line }) };
-      }
-
-      const gotoMatch = s.match(/^(우나|ウナ|UNA)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
-      if (gotoMatch) {
-        const targetExpr = gotoMatch[2].trim();
-        if (!targetExpr) throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
-        return { type: 'goto', targetExpr };
-      }
-
-      const printCharMatch = s.match(/^(이~|イ〜|イ~|II~)([\s\S]*)$/i);
-      if (printCharMatch) return { type: 'printChar', expr: printCharMatch[2].trim() };
-
-      const printNumMatch = s.match(/^(야하|ヤハ|YAHA)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
-      if (printNumMatch) return { type: 'printNum', expr: printNumMatch[2].trim() };
-
-      const assigned = parseAssign(s);
-      if (assigned) {
-        if (isInputToken(assigned.rhs)) {
-          return { type: 'input', varIdx: assigned.varIdx ?? null, indirectExpr: assigned.indirectExpr ?? null };
-        }
-        return { type: 'assign', varIdx: assigned.varIdx ?? null, indirectExpr: assigned.indirectExpr ?? null, expr: assigned.rhs };
-      }
-
-      throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
-    }
-
-    class UsagiVM {
-      constructor(source, { stdin = '', dialect = 'ko', maxSteps = 100000 } = {}) {
-        this.dialect = dialect;
-        this.maxSteps = maxSteps;
-        this.rawLines = source.includes('\n')
-          ? source.replace(/\r\n/g, '\n').split('\n')
-          : source.split(';');
-        this.lines = this.rawLines.map(stripComment);
-
-        let firstIdx = this.lines.findIndex(l => l.length > 0);
-        let lastIdx = this.lines.length - 1;
-        while (lastIdx >= 0 && this.lines[lastIdx].length === 0) lastIdx--;
-
-        if (firstIdx === -1 || firstIdx === lastIdx) {
-          throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line: 1, dialect });
-        }
-        if (!isStartLine(this.lines[firstIdx])) {
-          throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line: firstIdx + 1, dialect });
-        }
-        if (!isEndFooter(this.lines[lastIdx])) {
-          throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line: lastIdx + 1, dialect });
-        }
-
-        this.ast = new Array(this.lines.length).fill(null);
-        this.ast[firstIdx] = { type: 'start' };
-        this.ast[lastIdx] = { type: 'halt', expr: '' };
-
-        for (let i = 0; i < this.lines.length; i++) {
-          if (i === firstIdx || i === lastIdx) continue;
-          if (!this.lines[i]) {
-            this.ast[i] = { type: 'noop' };
-          } else if (i < firstIdx || i > lastIdx) {
-            throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line: i + 1, dialect });
-          } else {
-            this.ast[i] = parseStatement(this.lines[i], { dialect, line: i + 1 });
-          }
-        }
-
-        for (let i = firstIdx + 1; i < lastIdx; i++) {
-          this._validateNodeExprs(this.ast[i], i + 1);
-        }
-
-        this.firstIdx = firstIdx;
-        this.lastIdx = lastIdx;
-        this.inputs = stdin.trim() ? stdin.trim().split(/[\s,]+/).map(v => parseInt(v, 10) || 0) : [];
-        this.inputPtr = 0;
-
-        this.vars = {};
-        this.output = '';
-        this.steps = 0;
-        this.halted = false;
-        this.exitCode = 0;
-        this.pc = firstIdx + 1;
-        while (this.pc <= this.lastIdx && (!this.ast[this.pc] || this.ast[this.pc].type === 'noop')) {
-          this.pc++;
-        }
-      }
-
-      _validateNodeExprs(node, line) {
-        if (!node) return;
-        const dummy = {};
-        if (node.expr) evalExpr(node.expr, dummy, { dialect: this.dialect, line });
-        if (node.condExpr) evalExpr(node.condExpr, dummy, { dialect: this.dialect, line });
-        if (node.targetExpr) evalExpr(node.targetExpr, dummy, { dialect: this.dialect, line });
-        if (node.indirectExpr) evalExpr(node.indirectExpr, dummy, { dialect: this.dialect, line });
-        if (node.thenNode) this._validateNodeExprs(node.thenNode, line);
-      }
-
-      _execNode(node, line) {
-        if (!node || node.type === 'noop' || node.type === 'start') return { action: 'next' };
-        if (node.type === 'halt') {
-          this.exitCode = node.expr ? evalExpr(node.expr, this.vars, { dialect: this.dialect, line }) : 0;
-          this.halted = true;
-          return { action: 'halt' };
-        }
-        if (node.type === 'if') {
-          const cond = evalExpr(node.condExpr, this.vars, { dialect: this.dialect, line });
-          return cond === 0 ? this._execNode(node.thenNode, line) : { action: 'next' };
-        }
-        if (node.type === 'goto') {
-          return { action: 'jump', targetLine: evalExpr(node.targetExpr, this.vars, { dialect: this.dialect, line }) };
-        }
-        if (node.type === 'printChar') {
-          const val = node.expr ? evalExpr(node.expr, this.vars, { dialect: this.dialect, line }) : 0;
-          let ch = '\n';
-          if (val !== 0) {
-            try { ch = String.fromCodePoint(val); } catch { ch = '?'; }
-          }
-          this.output += ch;
-          return { action: 'next', printed: true };
-        }
-        if (node.type === 'printNum') {
-          this.output += String(evalExpr(node.expr, this.vars, { dialect: this.dialect, line }));
-          return { action: 'next', printed: true };
-        }
-        if (node.type === 'input') {
-          const idx = node.indirectExpr ? evalExpr(node.indirectExpr, this.vars, { dialect: this.dialect, line }) : node.varIdx;
-          this.vars[idx] = this.inputPtr < this.inputs.length ? this.inputs[this.inputPtr++] : 0;
-          return { action: 'next', changedVar: idx };
-        }
-        if (node.type === 'assign') {
-          const idx = node.indirectExpr ? evalExpr(node.indirectExpr, this.vars, { dialect: this.dialect, line }) : node.varIdx;
-          this.vars[idx] = evalExpr(node.expr, this.vars, { dialect: this.dialect, line });
-          return { action: 'next', changedVar: idx };
-        }
-        return { action: 'next' };
-      }
-
-      step() {
-        while (!this.halted && this.pc <= this.lastIdx && (!this.ast[this.pc] || this.ast[this.pc].type === 'noop')) {
-          this.pc++;
-        }
-        if (this.halted || this.pc < 0 || this.pc > this.lastIdx) {
-          this.halted = true;
-          return { halted: true, executedLine: null, nextLine: null };
-        }
-        this.steps++;
-        if (this.steps > this.maxSteps) {
-          throw new UsagiError(DIALECTS[this.dialect].loopErr, { kind: 'loop', line: this.pc + 1, dialect: this.dialect });
-        }
-        const executedLine = this.pc + 1;
-        const res = this._execNode(this.ast[this.pc], executedLine);
-
-        if (res.action === 'halt') {
-          this.halted = true;
-        } else if (res.action === 'jump') {
-          this.pc = res.targetLine - 1;
-          if (this.pc < 0 || this.pc > this.lastIdx) this.halted = true;
-        } else {
-          this.pc++;
-          while (!this.halted && this.pc <= this.lastIdx && (!this.ast[this.pc] || this.ast[this.pc].type === 'noop')) {
-            this.pc++;
-          }
-          if (this.pc > this.lastIdx) this.halted = true;
-        }
-
-        return {
-          halted: this.halted,
-          executedLine,
-          nextLine: this.halted ? null : this.pc + 1,
-          changedVar: res.changedVar ?? null,
-          printed: !!res.printed
-        };
-      }
-
-      run() {
-        while (!this.halted) this.step();
-        return {
-          output: this.output,
-          vars: { ...this.vars },
-          steps: this.steps,
-          exitCode: this.exitCode
-        };
-      }
-    }
-
     // =========================================================
-    // 2. Dialect Converter & One-Liner Packer
-    // =========================================================
-    function replaceVarsInExpr(expr, targetDialect) {
-      const d = DIALECTS[targetDialect];
-      return expr.replace(/하+|ハ+|(?:HA)+/gi, (m) => {
-        const count = m.toUpperCase().startsWith('HA') ? m.length / 2 : m.length;
-        return d.varToken.repeat(count);
-      });
-    }
-
-    function convertStmt(rawLine, targetDialect) {
-      const d = DIALECTS[targetDialect];
-      let codePart = rawLine;
-      let commentPart = '';
-      const hIdx = rawLine.indexOf('#');
-      const sIdx = rawLine.indexOf('//');
-      let cut = -1;
-      if (hIdx !== -1 && sIdx !== -1) cut = Math.min(hIdx, sIdx);
-      else if (hIdx !== -1) cut = hIdx;
-      else if (sIdx !== -1) cut = sIdx;
-      if (cut !== -1) {
-        codePart = rawLine.slice(0, cut);
-        commentPart = rawLine.slice(cut);
-      }
-
-      const s = codePart.trim();
-      if (!s) return rawLine;
-      const finish = (c) => c + (commentPart ? ' ' + commentPart.trim() : '');
-
-      if (isStartLine(s)) return finish(d.start);
-      if (isEndFooter(s)) return finish(d.end);
-
-      const endMatch = s.match(/^(뿌릿|プリッ|PURIT)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
-      if (endMatch) {
-        const rest = replaceVarsInExpr(endMatch[2].trim(), targetDialect);
-        return finish(rest ? `${d.end} ${rest}` : d.end);
-      }
-      const ifMatch = s.match(/^(후웅|フゥン|FUUN)([\s\S]*?)[\?？]([\s\S]*)$/i);
-      if (ifMatch) {
-        const cond = replaceVarsInExpr(ifMatch[2].trim(), targetDialect);
-        return finish(`${d.ifKw}${cond ? ' ' + cond : ''}? ${convertStmt(ifMatch[3].trim(), targetDialect)}`);
-      }
-      const gotoMatch = s.match(/^(우나|ウナ|UNA)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
-      if (gotoMatch) return finish(`${d.gotoKw} ${replaceVarsInExpr(gotoMatch[2].trim(), targetDialect)}`);
-
-      const printCharMatch = s.match(/^(이~|イ〜|イ~|II~)([\s\S]*)$/i);
-      if (printCharMatch) {
-        const rest = replaceVarsInExpr(printCharMatch[2].trim(), targetDialect);
-        return finish(rest ? `${d.printCharPrefix} ${rest}` : d.printCharPrefix);
-      }
-      const printNumMatch = s.match(/^(야하|ヤハ|YAHA)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
-      if (printNumMatch) {
-        const rest = replaceVarsInExpr(printNumMatch[2].trim(), targetDialect);
-        return finish(rest ? `${d.printNumPrefix} ${rest}` : d.printNumPrefix);
-      }
-      const assigned = parseAssign(s);
-      if (assigned) {
-        const kw = assigned.indirectExpr
-          ? `${d.assignHead}${d.assignUnit}[${replaceVarsInExpr(assigned.indirectExpr, targetDialect)}]`
-          : `${d.assignHead}${d.assignUnit.repeat(assigned.varIdx)}`;
-        if (isInputToken(assigned.rhs)) return finish(`${kw} ${d.input}`);
-        const rest = replaceVarsInExpr(assigned.rhs, targetDialect);
-        return finish(rest ? `${kw} ${rest}` : kw);
-      }
-      return rawLine;
-    }
-
-    function convertCode(source, targetDialect) {
-      if (!source.includes('\n') && source.includes(';')) {
-        return source.split(';').map(s => convertStmt(s.trim(), targetDialect)).join('; ');
-      }
-      return source.replace(/\r\n/g, '\n').split('\n').map(l => convertStmt(l, targetDialect)).join('\n');
-    }
-
-    function toggleOneLiner(source) {
-      if (!source.includes('\n') && source.includes(';')) {
-        return source.split(';').map(s => s.trim()).join('\n');
-      }
-      const stripped = source.replace(/\r\n/g, '\n').split('\n').map(stripComment);
-      while (stripped.length > 0 && stripped[stripped.length - 1] === '') stripped.pop();
-      return stripped.join('; ');
-    }
-
-    // =========================================================
-    // 3. Delta-Optimized Text -> Usagi Code Generator
-    // =========================================================
-    function pluses(n) { return '!'.repeat(n); }
-    function minuses(n) { return '~'.repeat(n); }
-
-    function generateUsagiForText(text, dialect) {
-      const d = DIALECTS[dialect];
-      const assign1 = d.assignHead + d.assignUnit;
-      const lines = [d.start];
-      let prevVal = null;
-
-      for (const ch of Array.from(text)) {
-        if (ch === '\n') { lines.push(d.printCharPrefix); continue; }
-        const n = ch.codePointAt(0);
-        if (prevVal !== null && Math.abs(n - prevVal) <= 10) {
-          const diff = n - prevVal;
-          const adj = diff === 0 ? '' : diff > 0 ? pluses(diff) : minuses(-diff);
-          lines.push(`${d.printCharPrefix} ${d.varToken}${adj}`);
-          continue;
-        }
-        if (n <= 14) {
-          lines.push(`${d.printCharPrefix} ${pluses(n)}`);
-        } else if (n <= 255) {
-          let bestA = 1, bestB = n, bestRem = 0, bestScore = Infinity;
-          const sq = Math.round(Math.sqrt(n));
-          for (let a = Math.max(2, sq - 5); a <= sq + 5; a++) {
-            const b = Math.max(1, Math.round(n / a));
-            const rem = n - a * b;
-            const score = a + b + Math.abs(rem) * 2;
-            if (score < bestScore) { bestScore = score; bestA = a; bestB = b; bestRem = rem; }
-          }
-          lines.push(`${assign1} ${pluses(bestA)} ${pluses(bestB)}`);
-          const adj = bestRem === 0 ? '' : bestRem > 0 ? pluses(bestRem) : minuses(-bestRem);
-          lines.push(`${d.printCharPrefix} ${d.varToken}${adj}`);
-          prevVal = bestA * bestB;
-        } else {
-          const cb = Math.max(2, Math.round(Math.cbrt(n)));
-          let bestA = cb, bestB = cb, bestC = cb, bestRem = n - cb * cb * cb, bestScore = Infinity;
-          for (let a = Math.max(2, cb - 5); a <= cb + 5; a++) {
-            const sq = Math.max(2, Math.round(Math.sqrt(n / a)));
-            for (let b = Math.max(2, sq - 4); b <= sq + 4; b++) {
-              const c = Math.max(1, Math.round(n / (a * b)));
-              const rem = n - a * b * c;
-              const score = a + b + c + Math.abs(rem) * 2;
-              if (score < bestScore) { bestScore = score; bestA = a; bestB = b; bestC = c; bestRem = rem; }
-            }
-          }
-          lines.push(`${assign1} ${pluses(bestA)} ${pluses(bestB)} ${pluses(bestC)}`);
-          const adj = bestRem === 0 ? '' : bestRem > 0 ? pluses(bestRem) : minuses(-bestRem);
-          lines.push(`${d.printCharPrefix} ${d.varToken}${adj}`);
-          prevVal = bestA * bestB * bestC;
-        }
-      }
-      lines.push(d.end);
-      return lines.join('\n');
-    }
-
-    // =========================================================
-    // 4. Built-in Algorithmic Examples (8 Programs!)
+    // 1. Built-in Examples
     // =========================================================
     const EXAMPLES_KO = {
       fibonacci: [
@@ -991,7 +490,7 @@
     };
 
     // =========================================================
-    // 5. UI Wiring, Line Gutter & Visual Step Debugger
+    // 2. UI Wiring, Line Gutter & Visual Step Debugger
     // =========================================================
     const editor = document.getElementById('code-editor');
     const lineGutter = document.getElementById('line-gutter');
@@ -1023,7 +522,7 @@
     const TOKEN_RE = new RegExp([
       '(쯔쯔\\s+우라우라|ツツ\\s+ウラウラ|TSUTSU\\s+URAURA|뿌릿|プリッ|PURIT)',
       '(후웅|フゥン|FUUN|우나|ウナ|UNA)',
-      '(야하|ヤハ|YAHA|이~|イ[〜~]|II~)',
+      '(야하|ヤハ|YAHA|이[~～〜]|イ[~～〜]|II[~～〜])',
       '(푸루+|プル+|PU(?:RU)+|하아[?？]|ハァ[?？]|HAA[?？])',
       '(하+|ハ+|(?:HA)+)'
     ].join('|'), 'gi');
@@ -1034,7 +533,7 @@
     }
 
     function highlightLine(line) {
-      const cut = line.search(/#|\/\//);
+      const cut = line.search(/[#＃]|\/\//);
       const code = cut === -1 ? line : line.slice(0, cut);
       const html = escapeHtml(code).replace(TOKEN_RE, (m, ...groups) =>
         `<span class="${TOKEN_CLASSES[groups.findIndex(g => g !== undefined)]}">${m}</span>`);
@@ -1094,7 +593,7 @@
       varsBox.innerHTML = keys.map(k => {
         const num = Number(k);
         const label = num >= 1 && num <= 6 ? `${vc.repeat(num)}<small>${num}번</small>` : `[${num}]`;
-        return `<div class="var${changedIdx === num ? ' changed' : ''}"><span>${label}</span><strong>${vars[k]}</strong></div>`;
+        return `<div class="var${changedIdx === k ? ' changed' : ''}"><span>${label}</span><strong>${vars[k]}</strong></div>`;
       }).join('');
     }
 
@@ -1122,7 +621,9 @@
       renderGutter();
       outputBox.classList.add('is-error');
       const lineTag = err.line ? `\n\n[Line ${err.line}]` : '';
-      outputBox.textContent = err.message + lineTag;
+      const partial = err.partialOutput ? `${err.partialOutput}\n\n` : '';
+      outputBox.textContent = partial + err.message + lineTag;
+      outputBox.scrollTop = outputBox.scrollHeight;
       execMeta.textContent = err.line ? `오류 (Line ${err.line})` : '오류 발생';
     }
 
@@ -1130,8 +631,9 @@
       stopDebugSession();
       errorLine = null;
       const t0 = performance.now();
+      let vm = null;
       try {
-        const vm = new UsagiVM(editor.value, { stdin: stdinInput.value, dialect: currentDialect });
+        vm = new UsagiVM(editor.value, { stdin: stdinInput.value, dialect: currentDialect });
         const res = vm.run();
         const dt = (performance.now() - t0).toFixed(2);
         hopUsagi();
@@ -1141,6 +643,10 @@
         renderVars(res.vars);
         renderGutter();
       } catch (err) {
+        if (vm) {
+          err.partialOutput = vm.output;
+          renderVars(vm.vars);
+        }
         handleUsagiError(err);
       }
     }
@@ -1182,6 +688,7 @@
         }
         renderGutter();
       } catch (err) {
+        if (debugVM) err.partialOutput = debugVM.output;
         handleUsagiError(err);
       }
     }
@@ -1243,8 +750,8 @@
     });
 
     onelineBtn.addEventListener('click', () => {
-      const isOne = !editor.value.includes('\n') && editor.value.includes(';');
-      editor.value = toggleOneLiner(editor.value);
+      const isOne = isOneLiner(editor.value);
+      editor.value = isOne ? toMultiLine(editor.value) : toOneLiner(editor.value);
       onelineBtn.textContent = isOne ? '한 줄 압축' : '여러 줄 펼치기';
       renderGutter();
     });

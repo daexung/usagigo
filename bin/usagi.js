@@ -4,13 +4,15 @@ import readline from 'node:readline';
 import {
   DIALECTS,
   UsagiError,
-  runUsagi,
+  UsagiVM,
   convertCode,
   generateUsagiForText,
   toOneLiner,
   parseStatement,
   evalExpr,
   stripComment,
+  executeNode,
+  parseInteger,
   detectDialect
 } from '../src/index.js';
 
@@ -29,7 +31,7 @@ function printHelp() {
   console.log(`${ANSI.gold}${ANSI.bold}UsagiGo (우사기고 · ウサギ語) v1.0.0${ANSI.reset}
 
 ${ANSI.bold}Usage:${ANSI.reset}
-  usagi <file.usagi> [--stdin "10 20"]     Run an UsagiGo program
+  usagi <file.usagi> [--stdin "10 20"]     Run an UsagiGo program (reads stdin by default)
   usagi run <file.usagi> [--stdin "..."]   Run an UsagiGo program
   usagi -e "<one-liner code>"              Evaluate inline UsagiGo code
   usagi convert <file> --to <ko|ja|en>     Convert dialect (KR ↔ JP ↔ EN)
@@ -40,9 +42,79 @@ ${ANSI.bold}Usage:${ANSI.reset}
 `);
 }
 
+/** Reads whitespace- or comma-separated tokens from stdin, only as they are needed. */
+function createStdinReader() {
+  const chunk = Buffer.alloc(65536);
+  let buffer = '';
+  let ended = false;
+  const fill = () => {
+    for (;;) {
+      try {
+        const n = fs.readSync(0, chunk, 0, chunk.length, null);
+        if (n === 0) ended = true;
+        buffer += chunk.toString('latin1', 0, n);
+        return;
+      } catch (err) {
+        if (err.code === 'EAGAIN') {
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
+          continue;
+        }
+        if (err.code !== 'EOF') throw err; // Windows reports a closed stdin this way
+        ended = true;
+        return;
+      }
+    }
+  };
+  return () => {
+    for (;;) {
+      buffer = buffer.replace(/^[\s,]+/, '');
+      const end = buffer.search(/[\s,]/);
+      if (end !== -1 || ended) {
+        const token = end === -1 ? buffer : buffer.slice(0, end);
+        buffer = buffer.slice(token.length);
+        return token;
+      }
+      fill();
+    }
+  };
+}
+
+/** Runs a program; whatever it printed is shown even when it then fails. */
+function runProgram(source, { stdin = null, readStdin = true } = {}) {
+  let vm = null;
+  let written = 0;
+  const flush = () => {
+    if (!vm || vm.output.length === written) return;
+    process.stdout.write(vm.output.slice(written));
+    written = vm.output.length;
+  };
+  const nextToken = createStdinReader();
+  const onInput = stdin === null && readStdin
+    ? () => { flush(); return nextToken(); }
+    : null;
+
+  try {
+    vm = new UsagiVM(source, { stdin: stdin ?? '', dialect: detectDialect(source), onInput });
+    const { exitCode } = vm.run();
+    flush();
+    process.exitCode = exitCode & 255;
+  } catch (err) {
+    if (!(err instanceof UsagiError)) throw err;
+    if (vm) {
+      flush();
+      if (vm.output && !vm.output.endsWith('\n')) process.stdout.write('\n');
+    }
+    const lineHint = err.line ? ` ${ANSI.dim}(Line ${err.line})${ANSI.reset}` : '';
+    console.error(`${ANSI.red}${err.message}${ANSI.reset}${lineHint}`);
+    process.exitCode = 1;
+  }
+}
+
 function startRepl(lang = 'ko') {
   let dialect = DIALECTS[lang] ? lang : 'ko';
   const vars = {};
+  const inputs = [];
+  let waiting = null; // an input statement that needs a value from the next line
   console.log(`${ANSI.gold}${ANSI.bold}UsagiGo Interactive REPL (${DIALECTS[dialect].name})${ANSI.reset}`);
   console.log(`${ANSI.dim}명령어를 한 줄씩 입력해 보세요! (:lang ko|ja|en, :vars, :clear, :quit)${ANSI.reset}`);
 
@@ -52,9 +124,64 @@ function startRepl(lang = 'ko') {
     prompt: `${ANSI.yellow}usagi(${dialect})> ${ANSI.reset}`
   });
 
+  const setPrompt = () => rl.setPrompt(waiting
+    ? `${ANSI.pink}${DIALECTS[dialect].input} ${ANSI.reset}`
+    : `${ANSI.yellow}usagi(${dialect})> ${ANSI.reset}`);
+
+  const execute = (node) => {
+    const ctx = { vars, dialect, output: '', readInput: () => inputs.shift() ?? 0n };
+
+    // Resolve conditions first so that the statement behind them can ask for input
+    while (node.type === 'if') {
+      const cond = evalExpr(node.condExpr, vars, { dialect, line: 1 });
+      console.log(`${ANSI.dim}(조건값 = ${cond} → ${cond === 0n ? '실행!' : '건너뜀'})${ANSI.reset}`);
+      if (cond !== 0n) return;
+      node = node.thenNode;
+    }
+    if (node.type === 'goto') {
+      console.log(`${ANSI.dim}(REPL에서는 줄 이동을 할 수 없습니다)${ANSI.reset}`);
+      return;
+    }
+    if (node.type === 'input' && inputs.length === 0 && !waiting) {
+      waiting = node;
+      setPrompt();
+      return;
+    }
+
+    const res = executeNode(node, ctx, 1);
+    if (res.action === 'halt') {
+      console.log(`${ANSI.gold}${DIALECTS[dialect].end}!${ANSI.reset}`);
+      process.exitCode = res.exitCode & 255;
+      rl.close();
+    } else if (res.outputDelta) {
+      process.stdout.write(res.outputDelta === '\n' ? '\n' : res.outputDelta + '\n');
+    } else if (res.changedVar != null) {
+      const num = Number(res.changedVar);
+      const label = num >= 1 && num <= 6
+        ? `${DIALECTS[dialect].varToken.repeat(num)}(#${num})`
+        : `[${res.changedVar}]`;
+      console.log(`${ANSI.dim}${label} = ${vars[res.changedVar]}${ANSI.reset}`);
+    }
+  };
+
+  let closed = false;
+  rl.on('close', () => { closed = true; });
   rl.prompt();
   rl.on('line', (raw) => {
+    if (closed) return;
     const trimmed = raw.trim();
+    if (waiting) {
+      inputs.push(...trimmed.split(/[\s,]+/).filter(Boolean).map(parseInteger));
+      try {
+        execute(waiting);
+      } catch (err) {
+        console.error(`${ANSI.red}${err.message}${ANSI.reset}`);
+      }
+      waiting = null;
+      setPrompt();
+      rl.prompt();
+      return;
+    }
     if (!trimmed) {
       rl.prompt();
       return;
@@ -65,7 +192,7 @@ function startRepl(lang = 'ko') {
       return;
     }
     if (trimmed === ':vars') {
-      console.log(vars);
+      console.log(Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, String(v)])));
       rl.prompt();
       return;
     }
@@ -79,7 +206,7 @@ function startRepl(lang = 'ko') {
       const next = trimmed.split(/\s+/)[1];
       if (DIALECTS[next]) {
         dialect = next;
-        rl.setPrompt(`${ANSI.yellow}usagi(${dialect})> ${ANSI.reset}`);
+        setPrompt();
         console.log(`${ANSI.cyan}언어 전환: ${DIALECTS[dialect].name}${ANSI.reset}`);
       }
       rl.prompt();
@@ -93,29 +220,11 @@ function startRepl(lang = 'ko') {
     }
 
     try {
-      const node = parseStatement(stmt, { dialect, line: 1 });
-      if (node.type === 'printNum') {
-        console.log(evalExpr(node.expr, vars, { dialect, line: 1 }));
-      } else if (node.type === 'printChar') {
-        const val = node.expr ? evalExpr(node.expr, vars, { dialect, line: 1 }) : 0;
-        process.stdout.write(val === 0 ? '\n' : String.fromCodePoint(val) + '\n');
-      } else if (node.type === 'assign') {
-        const idx = node.indirectExpr
-          ? evalExpr(node.indirectExpr, vars, { dialect, line: 1 })
-          : node.varIdx;
-        vars[idx] = evalExpr(node.expr, vars, { dialect, line: 1 });
-        const label = DIALECTS[dialect].varToken.repeat(Math.max(1, Math.min(idx, 6)));
-        console.log(`${ANSI.dim}${label}(#${idx}) = ${vars[idx]}${ANSI.reset}`);
-      } else if (node.type === 'if') {
-        const cond = evalExpr(node.condExpr, vars, { dialect, line: 1 });
-        console.log(`${ANSI.dim}(조건값 = ${cond} → ${cond === 0 ? '실행!' : '건너뜀'})${ANSI.reset}`);
-      } else {
-        console.log(`${ANSI.dim}(REPL에서는 줄 이동 없이 단문만 실행됩니다)${ANSI.reset}`);
-      }
+      execute(parseStatement(stmt, { dialect, line: 1 }));
     } catch (err) {
       console.error(`${ANSI.red}${err.message}${ANSI.reset}`);
     }
-    rl.prompt();
+    if (!closed) rl.prompt();
   });
 }
 
@@ -125,10 +234,7 @@ async function main() {
     if (process.stdin.isTTY) {
       startRepl('ko');
     } else {
-      const piped = fs.readFileSync(0, 'utf8');
-      const res = runUsagi(piped);
-      process.stdout.write(res.output);
-      process.exit(res.exitCode);
+      runProgram(fs.readFileSync(0, 'utf8'), { readStdin: false });
     }
     return;
   }
@@ -192,20 +298,7 @@ async function main() {
     source = fs.readFileSync(filePath, 'utf8');
   }
 
-  const stdinVal = getFlag('--stdin', '');
-  try {
-    const dialect = detectDialect(source);
-    const res = runUsagi(source, stdinVal, { dialect });
-    process.stdout.write(res.output);
-    process.exit(res.exitCode);
-  } catch (err) {
-    if (err instanceof UsagiError) {
-      const lineHint = err.line ? ` ${ANSI.dim}(Line ${err.line})${ANSI.reset}` : '';
-      console.error(`${ANSI.red}${err.message}${ANSI.reset}${lineHint}`);
-      process.exit(1);
-    }
-    throw err;
-  }
+  runProgram(source, { stdin: getFlag('--stdin') });
 }
 
 main();
