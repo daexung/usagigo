@@ -97,60 +97,6 @@ UNA !!!              # 🇺🇸 영어 점프 (3번째 줄로)
 2
 1
 ```
-
----
-
-## ✨ 주요 기능
-
-- **100% 우사기 화법 튜링 완전 언어**: 변수(`푸루`, `하`), 동적 배열(`푸루[식]`, `[식]`), 조건문(`후웅`), 점프 반복문(`우나`), 유니코드 입출력(`야하`, `이~`, `하아?`)
-- **3개국어 동시 실행 & 자동 번역**: `usagi convert` 한 줄로 한국어 ↔ 일본어 ↔ 영어 코드 상호 변환 (주석 유지!)
-- **문장 → 우사기 코드 자동 생성기**: 한글·일본어·영어·이모지 어떤 문장이든 델타 최적화로 압축해 우사기 코드로 생성 (`usagi gen`)
-- **순수 우사기 에러 메시지**:
-  | 상황 | 🇰🇷 한국어 | 🇯🇵 日本語 | 🇺🇸 English |
-  | :--- | :--- | :--- | :--- |
-  | **문법 오류** | `뿌루루루!!` | `プルルル!!` | `PURURURU!!` |
-  | **무한 루프 감지** | `뿌루루루루루루루루루루루루루!!` | `プルルルルルルルルルルルルル!!` | `PURURURURURURURURURURURURU!!` |
-- **시각적 디버거 탑재 웹 플레이그라운드 (`web/index.html`)**: 줄 번호 거터, 한 줄 실행(`Step`), 자동 실행 추적(`Trace`), 원라이너(`;`) 압축, URL 공유, 8비트 Web Audio 효과음 내장
-- **외부 의존성 ZERO**: 순수 Node.js 18+ 표준 모듈만 사용
-
----
-
-## 🚀 빠른 시작 (CLI & REPL)
-
-```bash
-# 저장소 클론
-git clone https://github.com/daexung/usagigo.git
-cd usagigo
-
-# 1. 피보나치 수열 10항 실행
-node ./bin/usagi.js examples/fibonacci.usagi
-# 출력: 1 1 2 3 5 8 13 21 34 55
-
-# 2. 별(*) 피라미드 5층 실행
-node ./bin/usagi.js examples/pyramid.usagi
-
-# 3. 입력값(하아?)으로 팩토리얼(5! = 120) 계산
-node ./bin/usagi.js examples/factorial.usagi --stdin "5"
-
-# 4. 한국어 코드를 일본어 / 영어로 자동 번역!
-node ./bin/usagi.js convert examples/countdown.usagi --to ja
-node ./bin/usagi.js convert examples/countdown.usagi --to en
-
-# 5. 아무 문장이나 우사기 코드로 자동 생성
-node ./bin/usagi.js gen "야하! 우사기고 최고!" --lang ko
-
-# 6. 한 줄짜리 원라이너(;)로 압축
-node ./bin/usagi.js oneline examples/countdown.usagi
-
-# 7. 대화형 REPL 실행
-node ./bin/usagi.js repl
-
-# 8. 전체 테스트 실행
-npm test
-```
-
-> 💡 **웹 플레이그라운드 실행**: `web/index.html` 파일을 브라우저에서 열거나 GitHub Pages로 바로 배포해 체험할 수 있습니다!
-
 ---
 
 ## 📖 문법 가이드
@@ -181,7 +127,7 @@ npm test
 
 ---
 
-## 📂 예제 모음 (`examples/`)
+##  예제 모음 (`examples/`)
 
 | 파일 | 설명 |
 | :--- | :--- |
@@ -210,8 +156,5 @@ npm test
 
 ---
 
-## ⚖️ 저작권 및 안내 (Disclaimer)
-
-본 프로젝트는 **비공식·비영리 팬메이드 오픈소스 프로젝트**이며, 치이카와(ちいかわ) 원작자 나가노(Nagano) 작가님 및 공식 권리자와 무관합니다.
 
 MIT License · Made with `야하!`
