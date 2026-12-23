@@ -84,16 +84,10 @@
     /* Yellow stage: title, Usagi and the workspace */
     .stage { background: var(--sun); padding-block: 22px clamp(28px, 4vw, 52px); }
     .hero, .workspace { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 20px; }
-    .hero { color: var(--ink); grid-template-areas: 'title usagi' 'form usagi'; row-gap: 18px; }
-    .title { grid-area: title; }
+    .hero { color: var(--ink); grid-template-areas: 'title usagi'; align-items: end; }
+    .title { grid-area: title; padding-bottom: 28px; }
     .title h1 { font-size: clamp(38px, 5vw, 56px); line-height: 1; }
     .title p { margin-top: 8px; font-weight: 500; }
-    .gen { grid-area: form; padding-bottom: 22px; }
-    .gen label { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 500; }
-    .gen div { display: flex; gap: 8px; }
-    .gen .field { flex: 1; }
-    .gen .field, .gen .btn { color: var(--text); }
-
     .usagi { grid-area: usagi; display: flex; align-items: flex-end; justify-content: flex-end; gap: 14px; padding-right: 18px; }
     .bubble {
       position: relative; align-self: center; padding: 12px 20px; border: 3px solid var(--ink);
@@ -203,7 +197,7 @@
 
     @media (max-width: 899px) {
       .workspace { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
-      .hero { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'title usagi' 'form form'; row-gap: 0; }
+      .hero { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
       .title { padding-bottom: 18px; }
       .usagi { flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; padding-right: 0; width: 132px; }
       .bubble { align-self: center; padding: 6px 12px; font-size: 16px; text-align: center; }
@@ -225,10 +219,8 @@
       :lang(en) td[colspan]::before { content: 'All'; }
     }
     @media (max-width: 480px) {
-      .gen div { flex-direction: column; }
       .usagi { width: 104px; }
       #usagi-avatar { width: 104px; }
-      .gen .field { flex: none; }
       .examples { flex-wrap: nowrap; overflow-x: auto; }
       .chip { min-height: 44px; padding-inline: 14px; }
       .tools .btn { flex: 1; }
@@ -255,14 +247,6 @@
               </div>
             </div>
             <p data-t="tagline">쯔쯔 우라우라로 시작해 뿌릿으로 끝나는 우사기용 프로그래밍 언어</p>
-          </div>
-
-          <div class="gen">
-            <label for="gen-input" data-t="genLabel">아무 문장이나 우사기 코드로 바꿔 드려요</label>
-            <div>
-              <input id="gen-input" class="field" type="text" value="야하! 우사기고 v1.0 완성!" placeholder="예: Hello World, 치이카와, ヤハ！" data-t-placeholder="genHint" />
-              <button id="gen-btn" type="button" class="btn" data-t="gen">코드로 바꾸기</button>
-            </div>
           </div>
 
           <div class="usagi">
@@ -428,10 +412,6 @@
       confirmReplace: ["'내 코드'에 쓰던 코드가 사라집니다. 바꿀까요?", "「自分のコード」に書いた内容は消えます。置き換えますか?", "This replaces what you wrote in My code. Continue?"],
       langs: ["코드 언어", "言語", "Language"],
       tagline: ["쯔쯔 우라우라로 시작해 뿌릿으로 끝나는 우사기용 프로그래밍 언어", "ツツ ウラウラで始まりプリッで終わる、うさぎのためのプログラミング言語", "A programming language for Usagi that starts with TSUTSU URAURA and ends with PURIT"],
-      genLabel: ["아무 문장이나 우사기 코드로 바꿔 드려요", "どんな文章もウサギ語コードに変換します", "Turn any sentence into Usagi code"],
-      genHint: ["예: Hello World, 치이카와, ヤハ！", "例: Hello World、ちいかわ、ヤハ！", "e.g. Hello World, Chiikawa, YAHA!"],
-      genSample: ["야하! 우사기고 v1.0 완성!", "ヤハ！ウサギ語 v1.0 完成！", "YAHA! UsagiGo v1.0 is here!"],
-      gen: ["코드로 바꾸기", "コードに変換", "Turn into code"],
       callUsagi: ["우사기 부르기", "うさぎを呼ぶ", "Call Usagi"],
       editor: ["코드", "コード", "Code"],
       pickExample: ["예제 고르기", "例を選ぶ", "Choose an example"],
@@ -642,8 +622,6 @@
     const chips = document.querySelectorAll('.chip');
     const tabs = document.querySelectorAll('.tab');
     const forkBtn = document.getElementById('fork-btn');
-    const genInput = document.getElementById('gen-input');
-    const genBtn = document.getElementById('gen-btn');
     const runBtn = document.getElementById('run-btn');
     const stepBtn = document.getElementById('step-btn');
     const traceBtn = document.getElementById('trace-btn');
@@ -889,8 +867,6 @@
           el.setAttribute(attr, t(el.getAttribute(`data-t-${attr}`)));
         });
       }
-      // Keep whatever the visitor typed; only swap an untouched sample sentence
-      if (TEXT.genSample.includes(genInput.value)) genInput.value = t('genSample');
       stopTraceTimer();
     }
 
@@ -977,12 +953,6 @@
       }
     });
 
-    genBtn.addEventListener('click', () => {
-      const txt = genInput.value || DIALECTS[currentDialect].quotes[1];
-      replaceMine(generateUsagiForText(txt, currentDialect));
-    });
-
-    genInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') genBtn.click(); });
     runBtn.addEventListener('click', executeFull);
     avatar.addEventListener('click', () => { hopUsagi(); });
 
