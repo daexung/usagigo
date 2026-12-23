@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UsagiGo v1.0 Playground (우사기고)</title>
+  <link rel="icon" type="image/png" href="usagi-avatar.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -46,21 +47,8 @@
     <!-- Header -->
     <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div id="usagi-avatar" class="w-12 h-12 rounded-full bg-amber-400/20 border border-amber-500/40 flex items-center justify-center shrink-0 cursor-pointer select-none" title="야하!">
-          <svg viewBox="0 0 64 64" class="w-10 h-10" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <ellipse cx="23" cy="17" rx="5.5" ry="14" transform="rotate(-10 23 17)" fill="#FDE68A" stroke="#B45309" stroke-width="2.2"/>
-            <ellipse cx="41" cy="17" rx="5.5" ry="14" transform="rotate(10 41 17)" fill="#FDE68A" stroke="#B45309" stroke-width="2.2"/>
-            <ellipse cx="23.5" cy="18" rx="2.3" ry="8" transform="rotate(-10 23.5 18)" fill="#FCA5A5" opacity="0.7"/>
-            <ellipse cx="40.5" cy="18" rx="2.3" ry="8" transform="rotate(10 40.5 18)" fill="#FCA5A5" opacity="0.7"/>
-            <ellipse cx="32" cy="40" rx="18" ry="15" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2"/>
-            <ellipse cx="20" cy="43" rx="3.2" ry="2" fill="#FDA4AF" opacity="0.75"/>
-            <ellipse cx="44" cy="43" rx="3.2" ry="2" fill="#FDA4AF" opacity="0.75"/>
-            <circle cx="25.5" cy="38" r="2.3" fill="#1F2937"/>
-            <circle cx="38.5" cy="38" r="2.3" fill="#1F2937"/>
-            <circle cx="26.2" cy="37.2" r="0.8" fill="#FFFFFF"/>
-            <circle cx="39.2" cy="37.2" r="0.8" fill="#FFFFFF"/>
-            <path d="M29 42.5 Q32 45.5 35 42.5" stroke="#1F2937" stroke-width="2" stroke-linecap="round" fill="none"/>
-          </svg>
+        <div id="usagi-avatar" class="w-12 h-12 rounded-full bg-amber-400/15 border border-amber-500/40 flex items-center justify-center shrink-0 cursor-pointer select-none overflow-hidden p-0.5" title="야하!">
+          <img src="usagi-avatar.png" alt="Usagi" class="w-full h-full object-contain" />
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
@@ -75,12 +63,12 @@
 
       <div class="flex items-center gap-2 flex-wrap">
         <button id="sound-btn" class="text-xs px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer" title="8비트 우사기 효과음 토글">
-          🔇 효과음 OFF
+          효과음 OFF
         </button>
         <div class="flex items-center gap-1 bg-[var(--background)] border border-[var(--border)] rounded-lg p-1 text-xs">
-          <button data-dialect="ko" class="dialect-btn px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer">🇰🇷 한국어</button>
-          <button data-dialect="ja" class="dialect-btn px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer">🇯🇵 日本語</button>
-          <button data-dialect="en" class="dialect-btn px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer">🇺🇸 English</button>
+          <button data-dialect="ko" class="dialect-btn px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer">한국어</button>
+          <button data-dialect="ja" class="dialect-btn px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer">日本語</button>
+          <button data-dialect="en" class="dialect-btn px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer">English</button>
         </div>
       </div>
     </header>
@@ -89,7 +77,7 @@
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-sm font-semibold">✨ 문장 → 우사기 코드 자동 생성기 (델타 최적화)</h2>
+          <h2 class="text-sm font-semibold">문장 → 우사기 코드 자동 생성기 (델타 최적화)</h2>
           <p class="text-xs text-[var(--muted-foreground)]">한글·일본어·영어·이모지 어떤 문장이든 우사기 대사 코드로 압축 생성해 바로 실행합니다.</p>
         </div>
       </div>
@@ -117,7 +105,7 @@
       <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-3 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <h2 class="text-sm font-semibold">📝 코드 에디터</h2>
+            <h2 class="text-sm font-semibold">코드 에디터</h2>
             <span class="text-xs text-[var(--muted-foreground)] font-mono">.usagi</span>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
@@ -173,21 +161,21 @@
               id="run-btn"
               class="flex-1 min-w-[110px] px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 font-semibold text-xs sm:text-sm transition cursor-pointer"
             >
-              ▶ 전체 실행
+              전체 실행
             </button>
             <button
               id="step-btn"
               class="px-3 py-2 rounded-lg bg-[var(--background)] hover:bg-[var(--border)]/40 border border-[var(--border)] font-medium text-xs transition cursor-pointer"
               title="한 줄씩 실행하며 줄 이동(우나)과 변수 변화를 확인합니다"
             >
-              👣 한 줄 실행
+              한 줄 실행
             </button>
             <button
               id="trace-btn"
               class="px-3 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 border border-amber-500/30 font-medium text-xs transition cursor-pointer"
               title="실행 흐름을 애니메이션으로 자동 추적합니다"
             >
-              ⚡ 자동 추적
+              자동 추적
             </button>
             <button
               id="reset-dbg-btn"
@@ -203,7 +191,7 @@
       <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-3 min-w-0">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2">
-            <h2 class="text-sm font-semibold">🖥️ 실행 결과</h2>
+            <h2 class="text-sm font-semibold">실행 결과</h2>
             <span id="dbg-line-badge" class="hidden text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-300 font-mono">Line 1</span>
           </div>
           <span id="exec-meta" class="text-xs text-[var(--muted-foreground)] font-mono">대기 중</span>
@@ -227,7 +215,7 @@
     <!-- Complete Language Specification & Pro Tips Cheat Sheet -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-semibold">📖 UsagiGo v1.0 공식 문법 레퍼런스 (3개국어 완벽 호환)</h2>
+        <h2 class="text-sm font-semibold">UsagiGo v1.0 공식 문법 레퍼런스 (3개국어 완벽 호환)</h2>
         <span class="text-xs text-[var(--muted-foreground)]">주석: <code class="font-mono"># 메모</code> 또는 <code class="font-mono">// 메모</code> · 한 줄 작성: <code class="font-mono">;</code> 구분</span>
       </div>
       <div class="overflow-x-auto">
@@ -235,9 +223,9 @@
           <thead>
             <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
               <th class="py-1.5 pr-3">기능</th>
-              <th class="py-1.5 pr-3">🇰🇷 한국어</th>
-              <th class="py-1.5 pr-3">🇯🇵 日本語</th>
-              <th class="py-1.5 pr-3">🇺🇸 English</th>
+              <th class="py-1.5 pr-3">한국어</th>
+              <th class="py-1.5 pr-3">日本語</th>
+              <th class="py-1.5 pr-3">English</th>
               <th class="py-1.5">동작 및 고급 패턴</th>
             </tr>
           </thead>
@@ -991,9 +979,9 @@
       const html = [];
       for (let i = 1; i <= count; i++) {
         if (errorLine === i) {
-          html.push(`<div class="px-1 rounded bg-red-500/25 text-red-500 font-bold">✕ ${i}</div>`);
+          html.push(`<div class="px-1 rounded bg-red-500/25 text-red-500 font-bold">${i}</div>`);
         } else if (activeLine === i) {
-          html.push(`<div class="px-1 rounded bg-amber-500 text-neutral-950 font-bold">▶ ${i}</div>`);
+          html.push(`<div class="px-1 rounded bg-amber-500 text-neutral-950 font-bold">${i}</div>`);
         } else {
           html.push(`<div>${i}</div>`);
         }
@@ -1039,7 +1027,7 @@
         clearInterval(traceTimer);
         traceTimer = null;
       }
-      traceBtn.textContent = '⚡ 자동 추적';
+      traceBtn.textContent = '자동 추적';
     }
 
     function stopDebugSession() {
@@ -1059,7 +1047,7 @@
       renderGutter();
       outputBox.classList.add('text-[var(--error)]');
       const lineTag = err.line ? `\n\n[Line ${err.line}]` : '';
-      outputBox.textContent = '❌ ' + err.message + lineTag;
+      outputBox.textContent = err.message + lineTag;
       execMeta.textContent = err.line ? `오류 (Line ${err.line})` : '오류 발생';
     }
 
@@ -1141,7 +1129,7 @@
         doSingleStep();
       }
       if (!debugVM || debugVM.halted) return;
-      traceBtn.textContent = '⏸ 추적 일시정지';
+      traceBtn.textContent = '추적 일시정지';
       traceTimer = setInterval(() => {
         if (!debugVM || debugVM.halted) {
           stopTraceTimer();
@@ -1209,7 +1197,7 @@
 
     soundBtn.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
-      soundBtn.textContent = soundEnabled ? '🔊 효과음 ON' : '🔇 효과음 OFF';
+      soundBtn.textContent = soundEnabled ? '효과음 ON' : '효과음 OFF';
       if (soundEnabled) sfxYaha();
     });
 
