@@ -112,23 +112,28 @@
     .tools { display: flex; flex-wrap: wrap; gap: 6px; }
     .tools .btn { padding-inline: 12px; font-size: 14px; }
 
-    .editor-area { display: flex; flex-direction: column; height: clamp(400px, 50vh, 540px); }
     .examples { flex: none; display: flex; flex-wrap: wrap; gap: 5px; padding: 2px 16px 12px; }
     .chip { flex: none; min-height: 36px; padding: 0 8px; border: 2px solid var(--rule); border-radius: 99px; background: var(--panel); font-size: 14px; font-weight: 500; cursor: pointer; }
     .chip:hover { border-color: var(--text); }
     .chip[aria-pressed='true'] { background: var(--text); border-color: var(--text); color: var(--panel); }
-    .chip.edited::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 5px; border-radius: 50%; background: var(--pink); vertical-align: 2px; }
+    /* Right column: output above, example below, together as tall as the editor */
+    .side { display: grid; grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; }
+    .side .panel-head { min-height: 58px; padding-block: 7px; }
+    .example-body { flex: 1 1 0px; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); background: var(--sunken); border-top: 2px solid var(--rule); }
+    .example-body pre { margin: 0; padding-block: 10px; overflow: auto; }
+    .example-body .code-lines div { width: max-content; min-width: 100%; padding-left: 16px; }
+    #example-output { padding-inline: 14px; border-left: 2px solid var(--rule); font: 16px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 
     /* Editor: a coloured copy of the code sits exactly under a transparent textarea */
-    .editor { position: relative; flex: 1; min-height: 0; display: flex; background: var(--sunken); border-block: 2px solid var(--rule); }
+    .editor { position: relative; display: flex; height: clamp(420px, 54vh, 580px); background: var(--sunken); border-block: 2px solid var(--rule); }
     .editor:focus-within { border-color: var(--tok-assign); }
-    #line-gutter, #code-view, #code-editor { font: 400 16px/26px var(--mono); font-variant-ligatures: none; tab-size: 2; letter-spacing: 0; }
+    #line-gutter, .code-lines, #code-editor { font: 400 16px/26px var(--mono); font-variant-ligatures: none; tab-size: 2; letter-spacing: 0; }
     #line-gutter { flex: none; width: 52px; overflow: hidden; color: var(--muted); text-align: right; user-select: none; }
     #line-gutter > div { padding: 12px 0; }
     #line-gutter span { display: block; height: 26px; padding-right: 12px; font-size: 14px; }
     .code { position: relative; flex: 1; overflow: hidden; }
     #code-view { position: absolute; top: 0; left: 0; min-width: 100%; margin: 0; padding: 12px 0; white-space: pre; pointer-events: none; }
-    #code-view div { height: 26px; padding-inline: 8px 16px; }
+    .code-lines div { height: 26px; padding-inline: 8px 16px; }
     #code-editor {
       position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 12px 16px 12px 8px; border: 0; outline: 0; resize: none;
       background: transparent; color: transparent; caret-color: var(--text); white-space: pre; overflow: auto;
@@ -151,13 +156,13 @@
     #dbg-line-badge { margin-left: 8px; padding: 2px 10px; border-radius: 99px; background: var(--active-line); font-size: 14px; }
     .panel-head > div:first-child { display: flex; align-items: center; }
     #output-box {
-      flex: 1 1 0px; min-height: 240px; margin: 0; padding: 16px; overflow: auto; background: var(--sunken); border-block: 2px solid var(--rule);
+      flex: 1 1 0px; min-height: 0; margin: 0; padding: 16px; overflow: auto; background: var(--sunken); border-block: 2px solid var(--rule);
       font: 18px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
     }
     #output-box.is-error { background: var(--error-bg); }
-    .memory { padding: 14px 16px 16px; }
-    .memory p { margin-bottom: 10px; font-size: 15px; font-weight: 500; }
-    #vars-box { display: flex; flex-wrap: wrap; gap: 8px; max-height: 132px; overflow: auto; color: var(--muted); font-size: 15px; }
+    .memory { padding: 10px 16px 14px; }
+    .memory p { margin-bottom: 6px; font-size: 15px; font-weight: 500; }
+    #vars-box { display: flex; flex-wrap: wrap; gap: 8px; max-height: 92px; overflow: auto; color: var(--muted); font-size: 15px; }
     .var { display: flex; border: 2px solid var(--rule); border-radius: 12px; overflow: hidden; font-family: var(--mono); color: var(--text); }
     .var span, .var strong { padding: 5px 10px; }
     .var span { background: var(--sunken); }
@@ -196,6 +201,9 @@
       .bubble { align-self: center; padding: 6px 12px; font-size: 16px; text-align: center; }
       .bubble::after { right: calc(50% - 8px); top: auto; bottom: -9px; width: 12px; height: 12px; transform: rotate(135deg); }
       #usagi-avatar { width: 118px; margin-bottom: 0; }
+      .side { grid-template-rows: auto; }
+      .editor { height: 300px; }
+      .example-body { flex: none; height: 320px; }
       #output-box { flex: none; min-height: 150px; max-height: 420px; }
     }
     @media (max-width: 820px) {
@@ -214,6 +222,8 @@
     @media (max-width: 480px) {
       .usagi { width: 104px; }
       #usagi-avatar { width: 104px; }
+      .example-body { height: 400px; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.6fr) minmax(0, 1fr); }
+      #example-output { border-left: 0; border-top: 2px solid var(--rule); }
       .examples { flex-wrap: nowrap; overflow-x: auto; }
       .chip { min-height: 44px; padding-inline: 14px; }
       .tools .btn { flex: 1 1 auto; padding-inline: 8px; }
@@ -249,34 +259,21 @@
         </header>
 
         <div class="workspace">
-          <section class="panel" aria-label="코드" data-t-aria-label="editor">
+          <section class="panel" aria-label="내 코드" data-t-aria-label="mine">
             <div class="panel-head">
-              <h2 data-t="editor">코드</h2>
+              <h2 data-t="mine">내 코드</h2>
               <div class="tools">
-                <button id="restore-btn" type="button" class="btn hidden" title="고친 내용을 지우고 원래 예제로 되돌립니다" data-t-title="restoreTip" data-t="restore">원래대로</button>
                 <button id="oneline-btn" type="button" class="btn" title="세미콜론(;) 원라이너 압축 / 펼치기" data-t-title="onelineTip">한 줄 압축</button>
                 <button id="share-btn" type="button" class="btn" title="코드가 담긴 공유 링크 복사" data-t-title="shareTip" data-t="share">공유</button>
                 <button id="copy-btn" type="button" class="btn" data-t="copy">복사</button>
               </div>
             </div>
 
-            <div class="editor-area">
-              <div id="examples" class="examples" role="group" aria-label="예제 고르기" data-t-aria-label="pickExample">
-                <button type="button" class="chip" data-example="mine" data-t="mine">내 코드</button>
-                <button type="button" class="chip" data-example="fibonacci" data-t="ex_fibonacci">피보나치</button>
-                <button type="button" class="chip" data-example="pyramid" data-t="ex_pyramid">별 피라미드</button>
-                <button type="button" class="chip" data-example="gugudan" data-t="ex_gugudan">구구단</button>
-                <button type="button" class="chip" data-example="factorial" data-t="ex_factorial">팩토리얼</button>
-                <button type="button" class="chip" data-example="countdown" data-t="ex_countdown">카운트다운</button>
-                <button type="button" class="chip" data-example="hello">Hello</button>
-                <button type="button" class="chip" data-example="chiikawa" data-t="ex_chiikawa">인사</button>
-              </div>
-              <div class="editor">
-                <div id="line-gutter" aria-hidden="true"></div>
-                <div class="code">
-                  <pre id="code-view" aria-hidden="true"></pre>
-                  <textarea id="code-editor" aria-label="우사기고 코드" data-t-aria-label="codeArea" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
-                </div>
+            <div class="editor">
+              <div id="line-gutter" aria-hidden="true"></div>
+              <div class="code">
+                <pre id="code-view" class="code-lines" aria-hidden="true"></pre>
+                <textarea id="code-editor" aria-label="우사기고 코드" data-t-aria-label="codeArea" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
               </div>
             </div>
 
@@ -293,17 +290,39 @@
             </div>
           </section>
 
-          <section class="panel" aria-labelledby="output-title">
-            <div class="panel-head">
-              <div><h2 id="output-title" data-t="output">실행 결과</h2><span id="dbg-line-badge" class="hidden">Line 1</span></div>
-              <span id="exec-meta">대기 중</span>
-            </div>
-            <div id="output-box" tabindex="0" role="region" aria-labelledby="output-title"></div>
-            <div class="memory">
-              <p data-t="memory">변수 메모리</p>
-              <div id="vars-box">실행하면 변수가 여기에 표시됩니다.</div>
-            </div>
-          </section>
+          <div class="side">
+            <section class="panel" aria-labelledby="output-title">
+              <div class="panel-head">
+                <div><h2 id="output-title" data-t="output">실행 결과</h2><span id="dbg-line-badge" class="hidden">Line 1</span></div>
+                <span id="exec-meta">대기 중</span>
+              </div>
+              <div id="output-box" tabindex="0" role="region" aria-labelledby="output-title"></div>
+              <div class="memory">
+                <p data-t="memory">변수 메모리</p>
+                <div id="vars-box">실행하면 변수가 여기에 표시됩니다.</div>
+              </div>
+            </section>
+
+            <section class="panel" aria-labelledby="example-title">
+              <div class="panel-head">
+                <h2 id="example-title" data-t="examples">예제</h2>
+                <div class="tools"><button id="copy-example-btn" type="button" class="btn" data-t="copyExample">예제 복사</button></div>
+              </div>
+              <div id="examples" class="examples" role="group" aria-label="예제 고르기" data-t-aria-label="pickExample">
+                <button type="button" class="chip" data-example="fibonacci" data-t="ex_fibonacci">피보나치</button>
+                <button type="button" class="chip" data-example="pyramid" data-t="ex_pyramid">별 피라미드</button>
+                <button type="button" class="chip" data-example="gugudan" data-t="ex_gugudan">구구단</button>
+                <button type="button" class="chip" data-example="factorial" data-t="ex_factorial">팩토리얼</button>
+                <button type="button" class="chip" data-example="countdown" data-t="ex_countdown">카운트다운</button>
+                <button type="button" class="chip" data-example="hello">Hello</button>
+                <button type="button" class="chip" data-example="chiikawa" data-t="ex_chiikawa">인사</button>
+              </div>
+              <div class="example-body">
+                <pre id="example-code" class="code-lines" tabindex="0" aria-label="예제 코드" data-t-aria-label="exampleCode"></pre>
+                <pre id="example-output" tabindex="0" aria-label="예제 실행 결과" data-t-aria-label="exampleOutput"></pre>
+              </div>
+            </section>
+          </div>
         </div>
       </div>
     </div>
@@ -389,20 +408,21 @@
   <!-- usagi-core.js is src/index.js: `npm run web` serves it, the Pages workflow copies it. -->
   <script type="module">
     import {
-      DIALECTS, UsagiVM, convertCode, generateUsagiForText, isOneLiner, toMultiLine, toOneLiner
+      DIALECTS, UsagiVM, convertCode, generateUsagiForText, isOneLiner, runUsagi, toMultiLine, toOneLiner
     } from './usagi-core.js';
 
     let currentDialect = 'ko';
 
     // Page text: [ko, ja, en]
     const TEXT = {
-      restore: ["원래대로", "元に戻す", "Restore"],
-      restoreTip: ["고친 내용을 지우고 원래 예제로 되돌립니다", "変更を消して元の例に戻します", "Discard your changes and restore the example"],
+      examples: ["예제", "例", "Examples"],
+      copyExample: ["예제 복사", "例をコピー", "Copy example"],
+      exampleCode: ["예제 코드", "例のコード", "Example code"],
+      exampleOutput: ["예제 실행 결과", "例の実行結果", "Example output"],
       mine: ["내 코드", "自分のコード", "My code"],
       langs: ["코드 언어", "言語", "Language"],
       tagline: ["쯔쯔 우라우라로 시작해 뿌릿으로 끝나는 우사기용 프로그래밍 언어", "ツツ ウラウラで始まりプリッで終わる、うさぎのためのプログラミング言語", "A programming language for Usagi that starts with TSUTSU URAURA and ends with PURIT"],
       callUsagi: ["우사기 부르기", "うさぎを呼ぶ", "Call Usagi"],
-      editor: ["코드", "コード", "Code"],
       pickExample: ["예제 고르기", "例を選ぶ", "Choose an example"],
       ex_fibonacci: ["피보나치", "フィボナッチ", "Fibonacci"],
       ex_pyramid: ["별 피라미드", "星のピラミッド", "Star pyramid"],
@@ -481,7 +501,7 @@
       ["2단부터 9단까지", "2の段から9の段まで", "tables 2 to 9"],
       ["60 (= 기호용)", "60 (= 記号用)", "60 (for the = sign)"],
       ["곱하는 수 1~9", "掛ける数 1〜9", "multiplier 1 to 9"],
-      ["입력값 N (아래 입력칸!)", "入力値 N (下の入力欄!)", "input N (field below!)"],
+      ["입력값 N (여기서는 5)", "入力値 N (ここでは 5)", "input N (5 here)"],
       ["결과값 = 1", "結果 = 1", "result = 1"],
       ["결과 = N * 결과", "結果 = N * 結果", "result = N * result"]
     ];
@@ -571,7 +591,7 @@
 
       factorial: [
         '쯔쯔 우라우라',
-        '푸루 하아? # 입력값 N (아래 입력칸!)',
+        '푸루 하아? # 입력값 N (여기서는 5)',
         '푸루루 ! # 결과값 = 1',
         '후웅 하? 우나 !!!!!!!!',
         '푸루루 하 하하 # 결과 = N * 결과',
@@ -608,7 +628,9 @@
     const dbgLineBadge = document.getElementById('dbg-line-badge');
     const stdinInput = document.getElementById('stdin-input');
     const chips = document.querySelectorAll('.chip');
-    const restoreBtn = document.getElementById('restore-btn');
+    const exampleCode = document.getElementById('example-code');
+    const exampleOutput = document.getElementById('example-output');
+    const copyExampleBtn = document.getElementById('copy-example-btn');
     const runBtn = document.getElementById('run-btn');
     const stepBtn = document.getElementById('step-btn');
     const traceBtn = document.getElementById('trace-btn');
@@ -620,11 +642,7 @@
     const quoteEl = document.getElementById('usagi-quote');
     const dialectBtns = document.querySelectorAll('.dialect-btn');
 
-    // Each button above the editor works like an open file: everything can be edited,
-    // and `drafts` keeps the changed text while another one is shown.
-    const MINE_KO = '쯔쯔 우라우라\n야하 !! !!!\n뿌릿';
-    const drafts = {};
-    let current = 'fibonacci';
+    let currentExample = 'pyramid';
 
     let activeLine = null;
     let errorLine = null;
@@ -682,7 +700,7 @@
 
     editor.addEventListener('scroll', syncScroll);
     editor.addEventListener('input', () => {
-      saveDraft();
+      updateOnelineLabel();
       stopDebugSession();
       errorLine = null;
       renderGutter();
@@ -853,6 +871,7 @@
         });
       }
       stopTraceTimer();
+      updateOnelineLabel();
     }
 
     dialectBtns.forEach(btn => {
@@ -860,58 +879,36 @@
         const next = btn.dataset.dialect;
         if (next === currentDialect) return;
         currentDialect = next;
-        for (const key of Object.keys(drafts)) {
-          drafts[key] = translateComments(convertCode(drafts[key], currentDialect));
-        }
+        editor.value = translateComments(convertCode(editor.value, currentDialect));
         applyLanguage();
-        show(current);
+        showExample();
+        executeFull();
       });
     });
 
-    function originalOf(key) {
-      return translateComments(convertCode(key === 'mine' ? MINE_KO : EXAMPLES_KO[key], currentDialect));
+    function exampleSource() {
+      return translateComments(convertCode(EXAMPLES_KO[currentExample], currentDialect));
     }
 
-    function saveDraft() {
-      if (editor.value === originalOf(current)) delete drafts[current];
-      else drafts[current] = editor.value;
-      updateFileButtons();
-    }
-
-    function updateFileButtons() {
-      chips.forEach(b => {
-        const key = b.dataset.example;
-        b.setAttribute('aria-pressed', String(key === current));
-        b.classList.toggle('edited', key !== 'mine' && key in drafts);
-      });
-      restoreBtn.classList.toggle('hidden', current === 'mine' || !(current in drafts));
-      updateOnelineLabel();
-    }
-
-    function show(key) {
-      current = key;
-      editor.value = drafts[key] ?? originalOf(key);
-      editor.scrollTop = 0;
-      editor.scrollLeft = 0;
-      if (key === 'factorial' && !stdinInput.value.trim()) stdinInput.value = '5';
-      updateFileButtons();
-      executeFull();
+    // Examples have their own panel, so looking at one never touches the editor
+    function showExample() {
+      const source = exampleSource();
+      chips.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.example === currentExample)));
+      exampleCode.innerHTML = source.split('\n').map(l => `<div>${highlightLine(l)}</div>`).join('');
+      exampleOutput.textContent = runUsagi(source, '5').output;
+      exampleCode.scrollTo(0, 0);
+      exampleOutput.scrollTo(0, 0);
     }
 
     chips.forEach(btn => btn.addEventListener('click', () => {
-      if (btn.dataset.example !== current) show(btn.dataset.example);
+      currentExample = btn.dataset.example;
+      showExample();
     }));
-
-    restoreBtn.addEventListener('click', () => {
-      delete drafts[current];
-      show(current);
-      editor.focus();
-    });
 
     onelineBtn.addEventListener('click', () => {
       const isOne = isOneLiner(editor.value);
       editor.value = isOne ? toMultiLine(editor.value) : toOneLiner(editor.value);
-      saveDraft();
+      updateOnelineLabel();
       renderGutter();
     });
 
@@ -932,30 +929,39 @@
     runBtn.addEventListener('click', executeFull);
     avatar.addEventListener('click', () => { hopUsagi(); });
 
-    copyBtn.addEventListener('click', async () => {
+    async function copyText(text, button, labelKey) {
       try {
-        await navigator.clipboard.writeText(editor.value);
+        await navigator.clipboard.writeText(text);
       } catch {
-        editor.select();
+        const box = document.createElement('textarea');
+        box.value = text;
+        document.body.append(box);
+        box.select();
         document.execCommand('copy');
+        box.remove();
       }
-      copyBtn.textContent = t('copied');
-      setTimeout(() => copyBtn.textContent = t('copy'), 1200);
-    });
+      button.textContent = t('copied');
+      setTimeout(() => { button.textContent = t(labelKey); }, 1200);
+    }
 
-    // Init (restore from share hash if present, otherwise show an example)
+    copyBtn.addEventListener('click', () => copyText(editor.value, copyBtn, 'copy'));
+    copyExampleBtn.addEventListener('click', () => copyText(exampleSource(), copyExampleBtn, 'copyExample'));
+
+    editor.value = '쯔쯔 우라우라\n야하 !! !!!\n뿌릿';
+
+    // Init (restore from share hash if present, otherwise a small program)
     if (location.hash.startsWith('#usagi=')) {
       try {
         const parsed = JSON.parse(decodeURIComponent(atob(location.hash.slice(7))));
         if (parsed && DIALECTS[parsed.d] && typeof parsed.c === 'string') {
           currentDialect = parsed.d;
-          drafts.mine = parsed.c;
-          current = 'mine';
+          editor.value = parsed.c;
         }
       } catch {}
     }
     applyLanguage();
-    show(current);
+    showExample();
+    executeFull();
   </script>
 </body>
 </html>
