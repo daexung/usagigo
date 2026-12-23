@@ -62,9 +62,6 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <button id="sound-btn" class="text-xs px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer" title="8비트 우사기 효과음 토글">
-          효과음 OFF
-        </button>
         <div class="flex items-center gap-1 bg-[var(--background)] border border-[var(--border)] rounded-lg p-1 text-xs">
           <button data-dialect="ko" class="dialect-btn px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer">한국어</button>
           <button data-dialect="ja" class="dialect-btn px-2.5 py-1.5 rounded-md font-medium transition cursor-pointer">日本語</button>
@@ -901,51 +898,7 @@
     };
 
     // =========================================================
-    // 5. Original 8-Bit Web Audio Synthesizer (Zero Copyright!)
-    // =========================================================
-    let soundEnabled = false;
-    let audioCtx = null;
-
-    function ensureAudio() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    }
-
-    function playTone(freq, dur = 0.07, type = 'triangle', delay = 0, vol = 0.08) {
-      if (!soundEnabled) return;
-      ensureAudio();
-      if (!audioCtx) return;
-      const t0 = audioCtx.currentTime + delay;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, t0);
-      gain.gain.setValueAtTime(vol, t0);
-      gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(t0);
-      osc.stop(t0 + dur);
-    }
-
-    function sfxYaha() {
-      playTone(587.33, 0.07, 'triangle', 0);
-      playTone(880.0, 0.11, 'triangle', 0.06);
-    }
-    function sfxStep() {
-      playTone(660, 0.04, 'sine', 0, 0.05);
-    }
-    function sfxPurururu() {
-      [320, 260, 310, 240, 290, 210].forEach((f, idx) => {
-        playTone(f, 0.055, 'sawtooth', idx * 0.045, 0.06);
-      });
-    }
-
-    // =========================================================
-    // 6. UI Wiring, Line Gutter & Visual Step Debugger
+    // 5. UI Wiring, Line Gutter & Visual Step Debugger
     // =========================================================
     const editor = document.getElementById('code-editor');
     const lineGutter = document.getElementById('line-gutter');
@@ -964,7 +917,6 @@
     const onelineBtn = document.getElementById('oneline-btn');
     const shareBtn = document.getElementById('share-btn');
     const copyBtn = document.getElementById('copy-btn');
-    const soundBtn = document.getElementById('sound-btn');
     const avatar = document.getElementById('usagi-avatar');
     const quoteEl = document.getElementById('usagi-quote');
     const dialectBtns = document.querySelectorAll('.dialect-btn');
@@ -1042,7 +994,6 @@
     function handleUsagiError(err) {
       stopDebugSession();
       hopUsagi();
-      sfxPurururu();
       errorLine = err.line || null;
       renderGutter();
       outputBox.classList.add('text-[var(--error)]');
@@ -1060,7 +1011,6 @@
         const res = vm.run();
         const dt = (performance.now() - t0).toFixed(2);
         hopUsagi();
-        sfxYaha();
         outputBox.classList.remove('text-[var(--error)]');
         outputBox.textContent = res.output || '(출력 없음)';
         execMeta.textContent = `완료 · ${res.steps} 스텝 · ${dt}ms`;
@@ -1085,12 +1035,10 @@
           execMeta.textContent = `디버그 시작`;
           renderVars(debugVM.vars);
           renderGutter();
-          sfxStep();
           return;
         }
 
         const stepRes = debugVM.step();
-        sfxStep();
         outputBox.textContent = debugVM.output || '(아직 출력 없음)';
         renderVars(debugVM.vars, stepRes.changedVar);
 
@@ -1195,12 +1143,6 @@
       }
     });
 
-    soundBtn.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      soundBtn.textContent = soundEnabled ? '효과음 ON' : '효과음 OFF';
-      if (soundEnabled) sfxYaha();
-    });
-
     genBtn.addEventListener('click', () => {
       const txt = genInput.value || '야하!';
       editor.value = generateUsagiForText(txt, currentDialect);
@@ -1210,7 +1152,7 @@
 
     genInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') genBtn.click(); });
     runBtn.addEventListener('click', executeFull);
-    avatar.addEventListener('click', () => { sfxYaha(); hopUsagi(false); });
+    avatar.addEventListener('click', () => { hopUsagi(); });
 
     copyBtn.addEventListener('click', async () => {
       try {
