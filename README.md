@@ -4,6 +4,7 @@
 
 # UsagiGo (우사기고)
 
+[![Web Playground](https://img.shields.io/badge/Playground-Live-F59E0B?style=flat-square)](https://daexung.github.io/usagigo/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B.svg?style=flat-square)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-F59E0B?style=flat-square)](package.json)
@@ -11,6 +12,7 @@
 [![Turing Complete](https://img.shields.io/badge/Turing-Complete-6366F1?style=flat-square)](SPEC.md)
 
 <h3>
+  <a href="https://daexung.github.io/usagigo/">Web Playground</a> &nbsp;|&nbsp;
   <strong>한국어</strong> &nbsp;|&nbsp;
   <a href="README.ja.md">日本語</a> &nbsp;|&nbsp;
   <a href="README.en.md">English</a> &nbsp;|&nbsp;
