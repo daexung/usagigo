@@ -1,21 +1,30 @@
 <div align="center">
+
 <img src="assets/usagi-banner.png" alt="UsagiGo Banner" width="760" />
+
 # UsagiGo (우사기고)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B.svg?style=flat-square)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-F59E0B?style=flat-square)](package.json)
 [![Dialects](https://img.shields.io/badge/Dialects-KR%20%7C%20JP%20%7C%20EN-F472B6?style=flat-square)](#한일영-지원-polyglot-chaos)
 [![Turing Complete](https://img.shields.io/badge/Turing-Complete-6366F1?style=flat-square)](SPEC.md)
+
 <h3>
   <strong>한국어</strong> &nbsp;|&nbsp;
   <a href="README.ja.md">日本語</a> &nbsp;|&nbsp;
   <a href="README.en.md">English</a> &nbsp;|&nbsp;
   <a href="SPEC.md">공식 명세 (SPEC)</a>
 </h3>
+
 > **"`쯔쯔 우라우라`"**
+
 </div>
+
 ---
+
 ## 우나 야하
+
 울라 울라 울라야하
 <table>
 <tr>
@@ -24,6 +33,7 @@
 </tr>
 <tr>
 <td>
+
 ```text
 쯔쯔 우라우라
 푸루 !
@@ -46,8 +56,10 @@
 우나 !!!!
 뿌릿
 ```
+
 </td>
 <td valign="top">
+
 ```text
     *
    ***
@@ -55,18 +67,25 @@
  *******
 *********
 ```
+
+
+
 </td>
 </tr>
 </table>
+
 ---
+
 ## 한·일·영 지원 (Polyglot Chaos)
+
+
 ```text
 쯔쯔 우라우라        # 한국어로 시작
 푸루 !!!!!           # 1번 변수 = 5
-ヤハ HA              # 일본어 출력 +  영어 변수명!
+ヤハ HA              # 일본어 출력 + 영어 변수명!
 II~                  # 영어 줄바꿈
-PURU ハ~             # 영어 대입 +  일본어 변수명 - 1
-フゥン 하? PURIT      # 일본어 조건문 +  한국어 변수 +  영어 종료
+PURU ハ~             # 영어 대입 + 일본어 변수명 - 1
+フゥン 하? PURIT      # 일본어 조건문 + 한국어 변수 + 영어 종료
 UNA !!!              # 영어 점프 (3번째 줄로)
 プリッ                # 일본어로 마무리!
 ```
@@ -79,9 +98,13 @@ UNA !!!              # 영어 점프 (3번째 줄로)
 1
 ```
 ---
+
 ## 문법 가이드
+
 모든 프로그램은 **`쯔쯔 우라우라`** 로 시작해서 **`뿌릿`** 으로 끝나야 합니다. (확장자: `.usagi`)
+
 ### 1. 키워드 3개국어 대조표
+
 | 기능 | 한국어 | 日本語 | English | 사용 예시 |
 | :--- | :--- | :--- | :--- | :--- |
 | **시작** | `쯔쯔 우라우라` | `ツツ ウラウラ` | `TSUTSU URAURA` | 첫 줄 필수 |
@@ -95,18 +118,28 @@ UNA !!!              # 영어 점프 (3번째 줄로)
 | **정수 입력** | `푸루 하아?` | `プル ハァ?` | `PURU HAA?` | 표준 입력 정수를 변수에 저장 |
 | **조건문** | `후웅 [식]? [명령]` | `フゥン [식]? [명령]` | `FUUN [expr]? [stmt]` | 식이 `0`이면 `?` 뒤의 명령 실행 |
 | **줄 이동 (`goto`)** | `우나 [식]` | `ウナ [식]` | `UNA [expr]` | 1-기반 줄 번호로 점프 |
-| **주석 / 한 줄** | `#`, `//` / `;` | 동일 | 동일 | 줄 끝 주석 지원 / `;`로 한 줄 작성 | ### 2. 우사기고 사칙연산 꿀팁
+| **주석 / 한 줄** | `#`, `//` / `;` | 동일 | 동일 | 줄 끝 주석 지원 / `;`로 한 줄 작성 |
+
+### 2. 우사기고 사칙연산 꿀팁
 - **덧셈 (`A + B`)**: `하!하하~` → `하 + 1 + 하하 - 1` = **`하 + 하하`**
 - **부호 반전 (`-A`)**: `하 ~` → `하 × (-1)` = **`-하`**
 - **뺄셈 (`A - B`)**: `푸루루루 하하 ~` 후 `하!하하하~` = **`하 - 하하`**
+
 ---
+
 ## 구현체 & 기여하기 (Contributing)
+
 | 언어 | 상태 | 구현 위치 |
 | :--- | :---: | :--- |
 | **JavaScript (Node.js + CLI + REPL)** | 공식 지원 | [`src/index.js`](src/index.js), [`bin/usagi.js`](bin/usagi.js) |
 | **Web Playground (Browser)** | 공식 지원 | [`web/index.html`](web/index.html) |
 | **Python** | 기여 환영 | PR 환영! |
 | **Rust / Go / C / C++** | 기여 환영 | PR 환영! |
-| **VS Code 문법 하이라이팅 확장** | 기여 환영 | PR 환영! | 자세한 언어 스펙은 [`SPEC.md`](SPEC.md)를 참고해 주세요. 다른 언어 포팅, 버그 제보, Star
+| **VS Code 문법 하이라이팅 확장** | 기여 환영 | PR 환영! |
+
+자세한 언어 스펙은 [`SPEC.md`](SPEC.md)를 참고해 주세요. 다른 언어 포팅, 버그 제보, Star
+
 ---
+
+
 MIT License · Made with `야하!`
