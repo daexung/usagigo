@@ -222,3 +222,14 @@ test('explanations follow the language of the opening line', () => {
   assert.match(hintOf('ツツ ウラウラ\nヤハ x\nプリッ'), /文字/);
   assert.match(hintOf('TSUTSU URAURA\nYAHA x\nPURIT'), /character/);
 });
+
+test('every translated element of the Playground has text in all three languages', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
+  const table = Object.fromEntries([...html.matchAll(/^ {6}(\w+): (\["[^\n]*"\]),?$/gm)].map(m => [m[1], JSON.parse(m[2])]));
+  const used = [...html.matchAll(/data-t(?:-[a-z-]+)?="(\w+)"|\bt\('(\w+)'/g)].map(m => m[1] || m[2]);
+  assert.ok(used.length > 50);
+  for (const key of used) {
+    assert.equal(table[key]?.length, 3, key);
+    assert.ok(table[key].every(Boolean), key);
+  }
+});

@@ -59,6 +59,9 @@
     h1, h2, p { margin: 0; }
     h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.1; }
     h2 { font-size: 22px; }
+    /* Jua has no kanji, and keep-all would never break Japanese text */
+    :lang(ja) body { word-break: normal; line-break: strict; }
+    :lang(ja) :is(h2, td:first-child, .btn.primary) { font-weight: 700; }
     button, input, select, textarea { font: inherit; color: inherit; }
     code { font-family: var(--mono); }
     .hidden { display: none !important; }
@@ -204,6 +207,8 @@
       td:nth-child(3):not(:last-child)::before { content: '日本語'; }
       td:nth-child(4)::before { content: 'English'; }
       td[colspan]::before { content: '공통'; }
+      :lang(ja) td[colspan]::before { content: '共通'; }
+      :lang(en) td[colspan]::before { content: 'All'; }
     }
     @media (max-width: 480px) {
       .gen div { flex-direction: column; }
@@ -228,46 +233,46 @@
           <div class="title">
             <div class="title-row">
               <h1>UsagiGo</h1>
-              <div class="langs" role="group" aria-label="코드 언어">
+              <div class="langs" role="group" aria-label="코드 언어" data-t-aria-label="langs">
                 <button type="button" data-dialect="ko" class="dialect-btn">한국어</button>
                 <button type="button" data-dialect="ja" class="dialect-btn" lang="ja">日本語</button>
                 <button type="button" data-dialect="en" class="dialect-btn" lang="en">English</button>
               </div>
             </div>
-            <p>쯔쯔 우라우라로 시작해 뿌릿으로 끝나는 우사기용 프로그래밍 언어</p>
+            <p data-t="tagline">쯔쯔 우라우라로 시작해 뿌릿으로 끝나는 우사기용 프로그래밍 언어</p>
           </div>
 
           <div class="gen">
-            <label for="gen-input">아무 문장이나 우사기 코드로 바꿔 드려요</label>
+            <label for="gen-input" data-t="genLabel">아무 문장이나 우사기 코드로 바꿔 드려요</label>
             <div>
-              <input id="gen-input" class="field" type="text" value="야하! 우사기고 v1.0 완성!" placeholder="예: Hello World, 치이카와, ヤハ！" />
-              <button id="gen-btn" type="button" class="btn">코드로 바꾸기</button>
+              <input id="gen-input" class="field" type="text" value="야하! 우사기고 v1.0 완성!" placeholder="예: Hello World, 치이카와, ヤハ！" data-t-placeholder="genHint" />
+              <button id="gen-btn" type="button" class="btn" data-t="gen">코드로 바꾸기</button>
             </div>
           </div>
 
           <div class="usagi">
             <div id="usagi-quote" class="bubble">쯔쯔 우라우라!</div>
-            <button id="usagi-avatar" type="button" title="야하!" aria-label="우사기 부르기"><img src="usagi-avatar.png" alt="" width="256" height="256" /></button>
+            <button id="usagi-avatar" type="button" aria-label="우사기 부르기" data-t-aria-label="callUsagi"><img src="usagi-avatar.png" alt="" width="256" height="256" /></button>
           </div>
         </header>
 
         <div class="workspace">
           <section class="panel" aria-labelledby="editor-title">
             <div class="panel-head">
-              <h2 id="editor-title">코드</h2>
+              <h2 id="editor-title" data-t="editor">코드</h2>
               <div class="tools">
-                <select id="example-select" class="select" aria-label="예제 고르기">
-                  <option value="fibonacci">피보나치 수열 (10항)</option>
-                  <option value="pyramid">별(*) 피라미드 5층</option>
-                  <option value="gugudan">구구단 (2~9단)</option>
-                  <option value="factorial">팩토리얼 (입력 N!)</option>
-                  <option value="countdown">5 → 1 카운트다운</option>
+                <select id="example-select" class="select" aria-label="예제 고르기" data-t-aria-label="pickExample">
+                  <option value="fibonacci" data-t="ex_fibonacci">피보나치 수열 (10항)</option>
+                  <option value="pyramid" data-t="ex_pyramid">별(*) 피라미드 5층</option>
+                  <option value="gugudan" data-t="ex_gugudan">구구단 (2~9단)</option>
+                  <option value="factorial" data-t="ex_factorial">팩토리얼 (입력 N!)</option>
+                  <option value="countdown" data-t="ex_countdown">5 → 1 카운트다운</option>
                   <option value="hello">Hello, World!</option>
-                  <option value="chiikawa">우사기 인사</option>
+                  <option value="chiikawa" data-t="ex_chiikawa">우사기 인사</option>
                 </select>
-                <button id="oneline-btn" type="button" class="btn" title="세미콜론(;) 원라이너 압축 / 펼치기">한 줄 압축</button>
-                <button id="share-btn" type="button" class="btn" title="코드가 담긴 공유 링크 복사">공유</button>
-                <button id="copy-btn" type="button" class="btn">복사</button>
+                <button id="oneline-btn" type="button" class="btn" title="세미콜론(;) 원라이너 압축 / 펼치기" data-t-title="onelineTip">한 줄 압축</button>
+                <button id="share-btn" type="button" class="btn" title="코드가 담긴 공유 링크 복사" data-t-title="shareTip" data-t="share">공유</button>
+                <button id="copy-btn" type="button" class="btn" data-t="copy">복사</button>
               </div>
             </div>
 
@@ -275,31 +280,31 @@
               <div id="line-gutter" aria-hidden="true"></div>
               <div class="code">
                 <pre id="code-view" aria-hidden="true"></pre>
-                <textarea id="code-editor" aria-label="우사기고 코드" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+                <textarea id="code-editor" aria-label="우사기고 코드" data-t-aria-label="codeArea" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
               </div>
             </div>
 
             <div class="controls">
-              <label for="stdin-input"><span>입력값 (하아?)</span>
-                <input id="stdin-input" class="field" type="text" value="5" placeholder="예: 5 또는 10 20 (공백 구분)" />
+              <label for="stdin-input"><span data-t="stdin">입력값 (하아?)</span>
+                <input id="stdin-input" class="field" type="text" value="5" placeholder="예: 5 또는 10 20 (공백 구분)" data-t-placeholder="stdinHint" />
               </label>
               <div class="actions">
-                <button id="run-btn" type="button" class="btn primary">전체 실행</button>
-                <button id="step-btn" type="button" class="btn" title="한 줄씩 실행하며 줄 이동(우나)과 변수 변화를 확인합니다">한 줄 실행</button>
-                <button id="trace-btn" type="button" class="btn" title="실행 흐름을 애니메이션으로 자동 추적합니다">자동 추적</button>
-                <button id="reset-dbg-btn" type="button" class="btn hidden">초기화</button>
+                <button id="run-btn" type="button" class="btn primary" data-t="run">전체 실행</button>
+                <button id="step-btn" type="button" class="btn" title="한 줄씩 실행하며 줄 이동(우나)과 변수 변화를 확인합니다" data-t-title="stepTip" data-t="step">한 줄 실행</button>
+                <button id="trace-btn" type="button" class="btn" title="실행 흐름을 애니메이션으로 자동 추적합니다" data-t-title="traceTip">자동 추적</button>
+                <button id="reset-dbg-btn" type="button" class="btn hidden" data-t="reset">초기화</button>
               </div>
             </div>
           </section>
 
           <section class="panel" aria-labelledby="output-title">
             <div class="panel-head">
-              <div><h2 id="output-title">실행 결과</h2><span id="dbg-line-badge" class="hidden">Line 1</span></div>
+              <div><h2 id="output-title" data-t="output">실행 결과</h2><span id="dbg-line-badge" class="hidden">Line 1</span></div>
               <span id="exec-meta">대기 중</span>
             </div>
             <div id="output-box" tabindex="0" role="region" aria-labelledby="output-title"></div>
             <div class="memory">
-              <p>변수 메모리</p>
+              <p data-t="memory">변수 메모리</p>
               <div id="vars-box">실행하면 변수가 여기에 표시됩니다.</div>
             </div>
           </section>
@@ -308,72 +313,72 @@
     </div>
 
     <section class="reference wrap">
-      <h2>문법 한눈에 보기</h2>
-      <p>세 언어를 한 코드에 섞어 써도 됩니다. 주석은 <code>#</code> 또는 <code>//</code>, 한 줄로 쓸 때는 <code>;</code>로 구분하세요.</p>
+      <h2 data-t="refTitle">문법 한눈에 보기</h2>
+      <p data-t-html="refIntro">세 언어를 한 코드에 섞어 써도 됩니다. 주석은 <code>#</code> 또는 <code>//</code>, 한 줄로 쓸 때는 <code>;</code>로 구분하세요.</p>
       <table>
         <thead>
           <tr>
-            <th>기능</th>
+            <th data-t="thFeature">기능</th>
             <th>한국어</th>
             <th>日本語</th>
             <th>English</th>
-            <th>동작 및 고급 패턴</th>
+            <th data-t="thNotes">동작 및 고급 패턴</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>시작 / 종료</td>
+            <td data-t="r0">시작 / 종료</td>
             <td>쯔쯔 우라우라 / 뿌릿</td>
             <td>ツツ ウラウラ / プリッ</td>
             <td>TSUTSU URAURA / PURIT</td>
-            <td>첫 줄과 마지막 줄 필수 (중간 <code>뿌릿 [식]</code> 조기 종료 가능)</td>
+            <td data-t-html="n0">첫 줄과 마지막 줄 필수 (중간 <code>뿌릿 [식]</code> 조기 종료 가능)</td>
           </tr>
           <tr>
-            <td>수식 연산</td>
-            <td colspan="3">! (+1) &nbsp; ~ (-1) &nbsp; 공백 (× 곱하기) &nbsp; 하!하하~ (변수 덧셈)</td>
-            <td><code>!! !!!</code> = 6, <code>하!하하~</code> = 하 + 하하, <code>하 ~</code> = -하</td>
+            <td data-t="r1">수식 연산</td>
+            <td colspan="3" data-t-html="ops">! (+1) &nbsp; ~ (-1) &nbsp; 공백 (× 곱하기) &nbsp; 하!하하~ (변수 덧셈)</td>
+            <td data-t-html="n1"><code>!! !!!</code> = 6, <code>하!하하~</code> = 하 + 하하, <code>하 ~</code> = -하</td>
           </tr>
           <tr>
-            <td>변수 / 배열 대입</td>
+            <td data-t="r2">변수 / 배열 대입</td>
             <td>푸루 !!! / 푸루[하] !</td>
             <td>プル !!! / プル[ハ] !</td>
             <td>PURU !!! / PURU[HA] !</td>
-            <td><code>루</code> 개수번째 변수 저장 · <code>[식]</code>으로 동적 배열 인덱싱!</td>
+            <td data-t-html="n2"><code>루</code> 개수번째 변수 저장 · <code>[식]</code>으로 동적 배열 인덱싱!</td>
           </tr>
           <tr>
-            <td>변수 / 배열 참조</td>
+            <td data-t="r3">변수 / 배열 참조</td>
             <td>하, 하하 / [식]</td>
-            <td>ハ, ハハ / [식]</td>
+            <td>ハ, ハハ / [式]</td>
             <td>HA, HAHA / [expr]</td>
-            <td><code>하</code>=1번, <code>하하</code>=2번, <code>[!!!!!]</code>=5번 메모리 값</td>
+            <td data-t-html="n3"><code>하</code>=1번, <code>하하</code>=2번, <code>[!!!!!]</code>=5번 메모리 값</td>
           </tr>
           <tr>
-            <td>숫자 / 글자 출력</td>
+            <td data-t="r4">숫자 / 글자 출력</td>
             <td>야하 하 / 이~ 하</td>
             <td>ヤハ ハ / イ〜 ハ</td>
             <td>YAHA HA / II~ HA</td>
-            <td>인라인 출력 (<code>이~</code> 뒤에 식이 없거나 0이면 줄바꿈 <code>\n</code>)</td>
+            <td data-t-html="n4">인라인 출력 (<code>이~</code> 뒤에 식이 없거나 0이면 줄바꿈 <code>\n</code>)</td>
           </tr>
           <tr>
-            <td>숫자 입력</td>
+            <td data-t="r5">숫자 입력</td>
             <td>푸루 하아?</td>
             <td>プル ハァ?</td>
             <td>PURU HAA?</td>
-            <td>입력 정수를 읽어서 변수/배열에 저장</td>
+            <td data-t-html="n5">입력 정수를 읽어서 변수/배열에 저장</td>
           </tr>
           <tr>
-            <td>조건문 / 점프</td>
+            <td data-t="r6">조건문 / 점프</td>
             <td>후웅 하? 뿌릿 / 우나 !!!</td>
             <td>フゥン ハ? プリッ / ウナ !!!</td>
             <td>FUUN HA? PURIT / UNA !!!</td>
-            <td>조건식이 0이면 실행 / 1-기반 줄 번호로 이동</td>
+            <td data-t-html="n6">조건식이 0이면 실행 / 1-기반 줄 번호로 이동</td>
           </tr>
           <tr>
-            <td>에러 메시지</td>
+            <td data-t="r7">에러 메시지</td>
             <td>뿌루루루!!</td>
             <td>プルルル!!</td>
             <td>PURURURU!!</td>
-            <td>문법 에러 · 무한루프 시 <code>뿌루루루루루루루루루루루루루!!</code></td>
+            <td data-t-html="n7">문법 에러 · 무한루프 시 <code>뿌루루루루루루루루루루루루루!!</code></td>
           </tr>
         </tbody>
       </table>
@@ -381,7 +386,7 @@
   </main>
 
   <footer class="wrap">
-    <a href="https://github.com/daexung/usagigo">GitHub</a><a href="https://github.com/daexung/usagigo/blob/main/SPEC.md">언어 명세</a>
+    <a href="https://github.com/daexung/usagigo">GitHub</a><a href="https://github.com/daexung/usagigo/blob/main/SPEC.md" data-t="spec">언어 명세</a>
     <p lang="en">Unofficial, non-commercial fan-made esolang inspired by Chiikawa. Original character rights belong to Nagano / Chiikawa Committee.</p>
   </footer>
 
@@ -392,6 +397,113 @@
     } from './usagi-core.js';
 
     let currentDialect = 'ko';
+
+    // Page text: [ko, ja, en]
+    const TEXT = {
+      langs: ["코드 언어", "言語", "Language"],
+      tagline: ["쯔쯔 우라우라로 시작해 뿌릿으로 끝나는 우사기용 프로그래밍 언어", "ツツ ウラウラで始まりプリッで終わる、うさぎのためのプログラミング言語", "A programming language for Usagi that starts with TSUTSU URAURA and ends with PURIT"],
+      genLabel: ["아무 문장이나 우사기 코드로 바꿔 드려요", "どんな文章もウサギ語コードに変換します", "Turn any sentence into Usagi code"],
+      genHint: ["예: Hello World, 치이카와, ヤハ！", "例: Hello World、ちいかわ、ヤハ！", "e.g. Hello World, Chiikawa, YAHA!"],
+      genSample: ["야하! 우사기고 v1.0 완성!", "ヤハ！ウサギ語 v1.0 完成！", "YAHA! UsagiGo v1.0 is here!"],
+      gen: ["코드로 바꾸기", "コードに変換", "Turn into code"],
+      callUsagi: ["우사기 부르기", "うさぎを呼ぶ", "Call Usagi"],
+      editor: ["코드", "コード", "Code"],
+      pickExample: ["예제 고르기", "例を選ぶ", "Choose an example"],
+      ex_fibonacci: ["피보나치 수열 (10항)", "フィボナッチ数列 (10項)", "Fibonacci (10 terms)"],
+      ex_pyramid: ["별(*) 피라미드 5층", "星(*)ピラミッド 5段", "Star (*) pyramid"],
+      ex_gugudan: ["구구단 (2~9단)", "九九 (2〜9の段)", "Times tables (2-9)"],
+      ex_factorial: ["팩토리얼 (입력 N!)", "階乗 (入力 N!)", "Factorial (input N!)"],
+      ex_countdown: ["5 → 1 카운트다운", "5 → 1 カウントダウン", "Countdown 5 → 1"],
+      ex_chiikawa: ["우사기 인사", "うさぎのあいさつ", "Usagi greeting"],
+      onelineTip: ["세미콜론(;) 원라이너 압축 / 펼치기", "セミコロン(;)で1行に圧縮 / 展開", "Pack into one line with semicolons (;), or unpack"],
+      pack: ["한 줄 압축", "1行に圧縮", "One line"],
+      unpack: ["여러 줄 펼치기", "複数行に展開", "Unpack"],
+      shareTip: ["코드가 담긴 공유 링크 복사", "コード入りの共有リンクをコピー", "Copy a link that contains this code"],
+      share: ["공유", "共有", "Share"],
+      shared: ["링크 복사됨!", "コピーしました!", "Link copied!"],
+      urlUpdated: ["URL 갱신됨!", "URLを更新!", "URL updated!"],
+      copy: ["복사", "コピー", "Copy"],
+      copied: ["복사됨!", "コピー済み!", "Copied!"],
+      codeArea: ["우사기고 코드", "ウサギ語コード", "UsagiGo code"],
+      stdin: ["입력값 (하아?)", "入力値 (ハァ?)", "Input (HAA?)"],
+      stdinHint: ["예: 5 또는 10 20 (공백 구분)", "例: 5 または 10 20 (スペース区切り)", "e.g. 5 or 10 20 (space separated)"],
+      run: ["전체 실행", "すべて実行", "Run"],
+      stepTip: ["한 줄씩 실행하며 줄 이동(우나)과 변수 변화를 확인합니다", "1行ずつ実行し、ジャンプ(ウナ)と変数の変化を確認します", "Run one line at a time and watch jumps (UNA) and variables"],
+      step: ["한 줄 실행", "1行実行", "Step"],
+      traceTip: ["실행 흐름을 애니메이션으로 자동 추적합니다", "実行の流れをアニメーションで追跡します", "Play through the program automatically"],
+      trace: ["자동 추적", "自動追跡", "Auto trace"],
+      pause: ["추적 일시정지", "一時停止", "Pause"],
+      reset: ["초기화", "リセット", "Reset"],
+      output: ["실행 결과", "実行結果", "Output"],
+      memory: ["변수 메모리", "変数メモリ", "Variables"],
+      refTitle: ["문법 한눈에 보기", "文法早見表", "Syntax at a glance"],
+      refIntro: ["세 언어를 한 코드에 섞어 써도 됩니다. 주석은 <code>#</code> 또는 <code>//</code>, 한 줄로 쓸 때는 <code>;</code>로 구분하세요.", "3つの言語を1つのコードに混ぜて使えます。コメントは <code>#</code> または <code>//</code>、1行で書くときは <code>;</code> で区切ります。", "You can mix all three languages in one program. Comments start with <code>#</code> or <code>//</code>, and <code>;</code> separates statements on one line."],
+      thFeature: ["기능", "機能", "Feature"],
+      thNotes: ["동작 및 고급 패턴", "動作と応用", "What it does"],
+      r0: ["시작 / 종료", "開始 / 終了", "Start / end"],
+      n0: ["첫 줄과 마지막 줄 필수 (중간 <code>뿌릿 [식]</code> 조기 종료 가능)", "最初と最後の行に必須 (途中の <code>プリッ [式]</code> で早期終了)", "Required first and last lines (<code>PURIT [expr]</code> exits early)"],
+      r1: ["수식 연산", "数式", "Arithmetic"],
+      n1: ["<code>!! !!!</code> = 6, <code>하!하하~</code> = 하 + 하하, <code>하 ~</code> = -하", "<code>!! !!!</code> = 6、<code>ハ!ハハ~</code> = ハ + ハハ、<code>ハ ~</code> = -ハ", "<code>!! !!!</code> = 6, <code>HA!HAHA~</code> = HA + HAHA, <code>HA ~</code> = -HA"],
+      r2: ["변수 / 배열 대입", "変数 / 配列の代入", "Assign"],
+      n2: ["<code>루</code> 개수번째 변수 저장 · <code>[식]</code>으로 동적 배열 인덱싱!", "<code>ル</code> の個数番目の変数に保存 · <code>[式]</code> で動的に番号を指定", "The number of <code>RU</code>s picks the variable · <code>[expr]</code> picks it dynamically"],
+      r3: ["변수 / 배열 참조", "変数 / 配列の参照", "Read"],
+      n3: ["<code>하</code>=1번, <code>하하</code>=2번, <code>[!!!!!]</code>=5번 메모리 값", "<code>ハ</code>=1番、<code>ハハ</code>=2番、<code>[!!!!!]</code>=5番のメモリ値", "<code>HA</code> = cell 1, <code>HAHA</code> = cell 2, <code>[!!!!!]</code> = cell 5"],
+      r4: ["숫자 / 글자 출력", "数字 / 文字の出力", "Print"],
+      n4: ["인라인 출력 (<code>이~</code> 뒤에 식이 없거나 0이면 줄바꿈 <code>\\n</code>)", "改行なしで出力 (<code>イ〜</code> の後の式がないか 0 なら改行 <code>\\n</code>)", "Prints a number or a character (<code>II~</code> alone or with 0 prints a newline <code>\\n</code>)"],
+      r5: ["숫자 입력", "数字の入力", "Input"],
+      n5: ["입력 정수를 읽어서 변수/배열에 저장", "入力された整数を変数/配列に保存", "Reads an integer into a variable or cell"],
+      r6: ["조건문 / 점프", "条件 / ジャンプ", "If / jump"],
+      n6: ["조건식이 0이면 실행 / 1-기반 줄 번호로 이동", "条件式が 0 なら実行 / 行番号(1から)へ移動", "Runs the command if the value is 0 / jumps to a line number, counting from 1"],
+      r7: ["에러 메시지", "エラー", "Errors"],
+      n7: ["문법 에러 · 무한루프 시 <code>뿌루루루루루루루루루루루루루!!</code>", "文法エラー · 無限ループ時は <code>プルルルルルルルルルルルルル!!</code>", "Syntax error · an endless loop gives <code>PURURURURURURURURURURURURU!!</code>"],
+      ops: ["! (+1) &nbsp; ~ (-1) &nbsp; 공백 (× 곱하기) &nbsp; 하!하하~ (변수 덧셈)", "! (+1) &nbsp; ~ (-1) &nbsp; スペース (× 掛け算) &nbsp; ハ!ハハ~ (変数の足し算)", "! (+1) &nbsp; ~ (-1) &nbsp; space (× multiply) &nbsp; HA!HAHA~ (add variables)"],
+      spec: ["언어 명세", "言語仕様", "Language spec"],
+      noVars: ["사용된 변수 없음", "使われた変数はありません", "No variables used"],
+      cell: ["{0}번", "{0}番", "#{0}"],
+      errLine: ["오류 (Line {0})", "エラー (Line {0})", "Error (Line {0})"],
+      err: ["오류 발생", "エラー", "Error"],
+      noOutput: ["(출력 없음)", "(出力なし)", "(no output)"],
+      noOutputYet: ["(아직 출력 없음)", "(まだ出力なし)", "(no output yet)"],
+      done: ["완료 · {0} 스텝 · {1}ms", "完了 · {0} ステップ · {1}ms", "Done · {0} steps · {1}ms"],
+      waiting: ["대기: Line {0}", "待機: Line {0}", "Ready: Line {0}"],
+      dbgStart: ["디버그 시작", "デバッグ開始", "Debugging"],
+      ended: ["종료 ({0})", "終了 ({0})", "Ended ({0})"],
+      dbgDone: ["디버그 완료 · 총 {0} 스텝", "デバッグ完了 · 計 {0} ステップ", "Finished · {0} steps"],
+      nextLine: ["다음: Line {0}", "次: Line {0}", "Next: Line {0}"],
+      running: ["실행 중 · {0} 스텝", "実行中 · {0} ステップ", "Running · {0} steps"],
+      dbgReset: ["디버그 초기화됨", "リセットしました", "Debugger reset"]
+    };
+
+    // Comments of the built-in examples: [ko, ja, en]
+    const EXAMPLE_COMMENTS = [
+      ["10항 출력", "10項を出力", "print 10 terms"],
+      ["공백", "空白", "space"],
+      ["현재 층 = 1", "現在の段 = 1", "current row = 1"],
+      ["총 5층", "全5段", "5 rows in total"],
+      ["공백 수 = 5 - 층", "空白の数 = 5 - 段", "spaces = 5 - row"],
+      ["별 수 = 2*층 - 1", "星の数 = 2*段 - 1", "stars = 2*row - 1"],
+      ["* 출력", "* を出力", "print *"],
+      ["2단부터 9단까지", "2の段から9の段まで", "tables 2 to 9"],
+      ["60 (= 기호용)", "60 (= 記号用)", "60 (for the = sign)"],
+      ["곱하는 수 1~9", "掛ける数 1〜9", "multiplier 1 to 9"],
+      ["입력값 N (아래 입력칸!)", "入力値 N (下の入力欄!)", "input N (field below!)"],
+      ["결과값 = 1", "結果 = 1", "result = 1"],
+      ["결과 = N * 결과", "結果 = N * 結果", "result = N * result"]
+    ];
+
+    const languageIndex = () => ['ko', 'ja', 'en'].indexOf(currentDialect);
+
+    function t(key, ...values) {
+      return TEXT[key][languageIndex()].replace(/\{(\d)\}/g, (_, i) => values[i]);
+    }
+
+    function translateComments(code) {
+      return code.split('\n').map(line => {
+        const cut = line.indexOf('# ');
+        const known = cut !== -1 && EXAMPLE_COMMENTS.find(c => c.includes(line.slice(cut + 2)));
+        return known ? line.slice(0, cut + 2) + known[languageIndex()] : line;
+      }).join('\n');
+    }
 
     // =========================================================
     // 1. Built-in Examples
@@ -586,13 +698,13 @@
     function renderVars(vars, changedIdx = null) {
       const keys = Object.keys(vars).sort((a, b) => Number(a) - Number(b));
       if (keys.length === 0) {
-        varsBox.innerHTML = '사용된 변수 없음';
+        varsBox.innerHTML = t('noVars');
         return;
       }
       const vc = DIALECTS[currentDialect].varToken;
       varsBox.innerHTML = keys.map(k => {
         const num = Number(k);
-        const label = num >= 1 && num <= 6 ? `${vc.repeat(num)}<small>${num}번</small>` : `[${num}]`;
+        const label = num >= 1 && num <= 6 ? `${vc.repeat(num)}<small>${t('cell', num)}</small>` : `[${num}]`;
         return `<div class="var${changedIdx === k ? ' changed' : ''}"><span>${label}</span><strong>${vars[k]}</strong></div>`;
       }).join('');
     }
@@ -602,7 +714,7 @@
         clearInterval(traceTimer);
         traceTimer = null;
       }
-      traceBtn.textContent = '자동 추적';
+      traceBtn.textContent = t('trace');
     }
 
     function stopDebugSession() {
@@ -624,7 +736,7 @@
       const partial = err.partialOutput ? `${err.partialOutput}\n\n` : '';
       outputBox.textContent = partial + err.message + lineTag;
       outputBox.scrollTop = outputBox.scrollHeight;
-      execMeta.textContent = err.line ? `오류 (Line ${err.line})` : '오류 발생';
+      execMeta.textContent = err.line ? t('errLine', err.line) : t('err');
     }
 
     function executeFull() {
@@ -638,8 +750,8 @@
         const dt = (performance.now() - t0).toFixed(2);
         hopUsagi();
         outputBox.classList.remove('is-error');
-        outputBox.textContent = res.output || '(출력 없음)';
-        execMeta.textContent = `완료 · ${res.steps} 스텝 · ${dt}ms`;
+        outputBox.textContent = res.output || t('noOutput');
+        execMeta.textContent = t('done', res.steps, dt);
         renderVars(res.vars);
         renderGutter();
       } catch (err) {
@@ -661,27 +773,27 @@
           resetDbgBtn.classList.remove('hidden');
           dbgLineBadge.classList.remove('hidden');
           activeLine = debugVM.pc + 1;
-          dbgLineBadge.textContent = `대기: Line ${activeLine}`;
-          execMeta.textContent = `디버그 시작`;
+          dbgLineBadge.textContent = t('waiting', activeLine);
+          execMeta.textContent = t('dbgStart');
           renderVars(debugVM.vars);
           renderGutter();
           return;
         }
 
         const stepRes = debugVM.step();
-        outputBox.textContent = debugVM.output || '(아직 출력 없음)';
+        outputBox.textContent = debugVM.output || t('noOutputYet');
         renderVars(debugVM.vars, stepRes.changedVar);
 
         if (stepRes.halted) {
           activeLine = stepRes.executedLine;
-          dbgLineBadge.textContent = `종료 (${DIALECTS[currentDialect].end})`;
-          execMeta.textContent = `디버그 완료 · 총 ${debugVM.steps} 스텝`;
+          dbgLineBadge.textContent = t('ended', DIALECTS[currentDialect].end);
+          execMeta.textContent = t('dbgDone', debugVM.steps);
           stopTraceTimer();
           hopUsagi();
         } else {
           activeLine = stepRes.nextLine;
-          dbgLineBadge.textContent = `다음: Line ${activeLine}`;
-          execMeta.textContent = `실행 중 · ${debugVM.steps} 스텝`;
+          dbgLineBadge.textContent = t('nextLine', activeLine);
+          execMeta.textContent = t('running', debugVM.steps);
           // Auto-scroll editor to active line
           const targetScroll = Math.max(0, (activeLine - 5) * 26);
           editor.scrollTop = targetScroll;
@@ -707,7 +819,7 @@
         doSingleStep();
       }
       if (!debugVM || debugVM.halted) return;
-      traceBtn.textContent = '추적 일시정지';
+      traceBtn.textContent = t('pause');
       traceTimer = setInterval(() => {
         if (!debugVM || debugVM.halted) {
           stopTraceTimer();
@@ -719,13 +831,30 @@
 
     resetDbgBtn.addEventListener('click', () => {
       stopDebugSession();
-      execMeta.textContent = '디버그 초기화됨';
+      execMeta.textContent = t('dbgReset');
     });
 
-    function updateDialectButtons() {
+    function updateOnelineLabel() {
+      onelineBtn.textContent = t(isOneLiner(editor.value) ? 'unpack' : 'pack');
+    }
+
+    // Puts the whole page in the selected language
+    function applyLanguage() {
+      document.documentElement.lang = currentDialect;
       dialectBtns.forEach(btn => {
         btn.setAttribute('aria-pressed', String(btn.dataset.dialect === currentDialect));
       });
+      document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+      document.querySelectorAll('[data-t-html]').forEach(el => { el.innerHTML = t(el.dataset.tHtml); });
+      for (const attr of ['title', 'placeholder', 'aria-label']) {
+        document.querySelectorAll(`[data-t-${attr}]`).forEach(el => {
+          el.setAttribute(attr, t(el.getAttribute(`data-t-${attr}`)));
+        });
+      }
+      // Keep whatever the visitor typed; only swap an untouched sample sentence
+      if (TEXT.genSample.includes(genInput.value)) genInput.value = t('genSample');
+      stopTraceTimer();
+      updateOnelineLabel();
     }
 
     dialectBtns.forEach(btn => {
@@ -733,8 +862,8 @@
         const next = btn.dataset.dialect;
         if (next === currentDialect) return;
         currentDialect = next;
-        updateDialectButtons();
-        editor.value = convertCode(editor.value, currentDialect);
+        applyLanguage();
+        editor.value = translateComments(convertCode(editor.value, currentDialect));
         executeFull();
       });
     });
@@ -742,9 +871,8 @@
     exampleSelect.addEventListener('change', () => {
       const key = exampleSelect.value;
       const base = EXAMPLES_KO[key] || EXAMPLES_KO.fibonacci;
-      // Ensure multi-line editor mode
-      onelineBtn.textContent = '한 줄 압축';
-      editor.value = convertCode(base, currentDialect);
+      editor.value = translateComments(convertCode(base, currentDialect));
+      updateOnelineLabel();
       if (key === 'factorial' && !stdinInput.value.trim()) stdinInput.value = '5';
       executeFull();
     });
@@ -752,7 +880,7 @@
     onelineBtn.addEventListener('click', () => {
       const isOne = isOneLiner(editor.value);
       editor.value = isOne ? toMultiLine(editor.value) : toOneLiner(editor.value);
-      onelineBtn.textContent = isOne ? '한 줄 압축' : '여러 줄 펼치기';
+      updateOnelineLabel();
       renderGutter();
     });
 
@@ -762,18 +890,18 @@
         const url = `${location.origin}${location.pathname}#usagi=${payload}`;
         history.replaceState(null, '', `#usagi=${payload}`);
         await navigator.clipboard.writeText(url);
-        shareBtn.textContent = '링크 복사됨!';
-        setTimeout(() => shareBtn.textContent = '공유', 1300);
+        shareBtn.textContent = t('shared');
+        setTimeout(() => shareBtn.textContent = t('share'), 1300);
       } catch {
-        shareBtn.textContent = 'URL 갱신됨!';
-        setTimeout(() => shareBtn.textContent = '공유', 1300);
+        shareBtn.textContent = t('urlUpdated');
+        setTimeout(() => shareBtn.textContent = t('share'), 1300);
       }
     });
 
     genBtn.addEventListener('click', () => {
-      const txt = genInput.value || '야하!';
+      const txt = genInput.value || DIALECTS[currentDialect].quotes[1];
       editor.value = generateUsagiForText(txt, currentDialect);
-      onelineBtn.textContent = '한 줄 압축';
+      updateOnelineLabel();
       executeFull();
     });
 
@@ -788,18 +916,16 @@
         editor.select();
         document.execCommand('copy');
       }
-      copyBtn.textContent = '복사됨!';
-      setTimeout(() => copyBtn.textContent = '복사', 1200);
+      copyBtn.textContent = t('copied');
+      setTimeout(() => copyBtn.textContent = t('copy'), 1200);
     });
 
     // Init (restore from share hash if present, otherwise load Fibonacci!)
-    updateDialectButtons();
     if (location.hash.startsWith('#usagi=')) {
       try {
         const parsed = JSON.parse(decodeURIComponent(atob(location.hash.slice(7))));
         if (parsed && DIALECTS[parsed.d] && typeof parsed.c === 'string') {
           currentDialect = parsed.d;
-          updateDialectButtons();
           editor.value = parsed.c;
         }
       } catch {}
@@ -808,6 +934,7 @@
       exampleSelect.value = 'fibonacci';
       editor.value = EXAMPLES_KO.fibonacci;
     }
+    applyLanguage();
     renderGutter();
     executeFull();
   </script>
