@@ -4,6 +4,8 @@
 
 # UsagiGo (ウサギ語)
 
+**ちいかわのうさぎ専用プログラミング言語です。**
+
 [![Web Playground](https://img.shields.io/badge/Playground-Live-F59E0B?style=flat-square)](https://daexung.github.io/usagigo/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B.svg?style=flat-square)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
@@ -95,6 +97,45 @@ UNA !!!              # 英語ジャンプ (3行目へ)
 3
 2
 1
+```
+
+---
+
+## インストールと使い方
+
+インストール不要で [Web Playground](https://daexung.github.io/usagigo/) からそのまま実行できます。
+
+### CLI インストール (Node.js 18+)
+
+```bash
+npm install -g github:daexung/usagigo
+```
+
+またはリポジトリをクローンしてローカルで実行できます。
+
+```bash
+git clone https://github.com/daexung/usagigo.git
+cd usagigo
+npm link
+```
+
+### 使い方
+
+```bash
+# ファイルを実行
+usagi examples/pyramid.usagi
+
+# ワンライナー実行
+usagi -e "ツツ ウラウラ; ヤハ !!!; プリッ"
+
+# テキストをウサギ語コードに変換
+usagi gen "Hello, Usagi!" --lang ja
+
+# 言語(方言)変換 (ko | ja | en)
+usagi convert examples/pyramid.usagi --to ja
+
+# 対話型 REPL
+usagi repl --lang ja
 ```
 
 ---

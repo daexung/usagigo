@@ -4,6 +4,8 @@
 
 # UsagiGo
 
+**A programming language for Usagi from Chiikawa.**
+
 [![Web Playground](https://img.shields.io/badge/Playground-Live-F59E0B?style=flat-square)](https://daexung.github.io/usagigo/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B.svg?style=flat-square)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
@@ -95,6 +97,45 @@ UNA !!!              # English jump (line 3)
 3
 2
 1
+```
+
+---
+
+## Installation & Usage
+
+Try it instantly in your browser via the [Web Playground](https://daexung.github.io/usagigo/) with zero setup.
+
+### CLI Installation (Node.js 18+)
+
+```bash
+npm install -g github:daexung/usagigo
+```
+
+Or clone the repository locally:
+
+```bash
+git clone https://github.com/daexung/usagigo.git
+cd usagigo
+npm link
+```
+
+### Usage
+
+```bash
+# Run a .usagi file
+usagi examples/pyramid.usagi
+
+# Evaluate inline code
+usagi -e "TSUTSU URAURA; YAHA !!!; PURIT"
+
+# Generate UsagiGo code from text
+usagi gen "Hello, Usagi!" --lang en
+
+# Convert between dialects (ko | ja | en)
+usagi convert examples/pyramid.usagi --to en
+
+# Start interactive REPL
+usagi repl --lang en
 ```
 
 ---

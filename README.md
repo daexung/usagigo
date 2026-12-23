@@ -4,6 +4,8 @@
 
 # UsagiGo (우사기고)
 
+**치이카와 우사기용 프로그래밍 언어입니다.**
+
 [![Web Playground](https://img.shields.io/badge/Playground-Live-F59E0B?style=flat-square)](https://daexung.github.io/usagigo/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B.svg?style=flat-square)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
@@ -99,6 +101,45 @@ UNA !!!              # 영어 점프 (3번째 줄로)
 2
 1
 ```
+---
+
+## 설치 및 실행
+
+별도 설치 없이 [Web Playground](https://daexung.github.io/usagigo/)에서 바로 실행할 수 있습니다.
+
+### CLI 설치 (Node.js 18+)
+
+```bash
+npm install -g github:daexung/usagigo
+```
+
+또는 저장소를 직접 클론해서 실행할 수 있습니다.
+
+```bash
+git clone https://github.com/daexung/usagigo.git
+cd usagigo
+npm link
+```
+
+### 사용법
+
+```bash
+# 파일 실행
+usagi examples/pyramid.usagi
+
+# 한 줄 코드 실행
+usagi -e "쯔쯔 우라우라; 야하 !!!; 뿌릿"
+
+# 텍스트를 우사기고 코드로 변환
+usagi gen "Hello, Usagi!"
+
+# 언어(방언) 변환 (ko | ja | en)
+usagi convert examples/pyramid.usagi --to ja
+
+# 대화형 REPL
+usagi repl
+```
+
 ---
 
 ## 문법 가이드
