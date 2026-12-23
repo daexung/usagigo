@@ -127,32 +127,17 @@ UNA !!!              # 🇺🇸 영어 점프 (3번째 줄로)
 
 ---
 
-##  예제 모음 (`examples/`)
-
-| 파일 | 설명 |
-| :--- | :--- |
-| [`examples/countdown.usagi`](examples/countdown.usagi) | 5부터 1까지 카운트다운 (가장 짧은 반복문 입문) |
-| [`examples/helloworld.usagi`](examples/helloworld.usagi) | `Hello, World!` 출력 |
-| [`examples/fibonacci.usagi`](examples/fibonacci.usagi) | 피보나치 수열 10항 (`1 1 2 3 5 8 13 21 34 55`) |
-| [`examples/pyramid.usagi`](examples/pyramid.usagi) | 5층 별(`*`) 피라미드 (이중 반복문) |
-| [`examples/factorial.usagi`](examples/factorial.usagi) | 사용자 입력(`하아?`)을 받아 `N!` 계산 |
-| [`examples/gugudan.usagi`](examples/gugudan.usagi) | 구구단 2단~9단 전체 출력 |
-
----
-
 ## 🛠️ 구현체 & 기여하기 (Contributing)
-
-**엄랭(`umjunsik-lang`)처럼 다양한 언어의 우사기고 구현체 PR을 대환영합니다!** ✨
 
 | 언어 | 상태 | 구현 위치 |
 | :--- | :---: | :--- |
 | **JavaScript (Node.js + CLI + REPL)** | ✅ 공식 지원 | [`src/index.js`](src/index.js), [`bin/usagi.js`](bin/usagi.js) |
 | **Web Playground (Browser)** | ✅ 공식 지원 | [`web/index.html`](web/index.html) |
-| **Python** | 🙋 기여 환영 | PR 환영! |
-| **Rust / Go / C / C++** | 🙋 기여 환영 | PR 환영! |
-| **VS Code 문법 하이라이팅 확장** | 🙋 기여 환영 | PR 환영! |
+| **Python** |  기여 환영 | PR 환영! |
+| **Rust / Go / C / C++** |  기여 환영 | PR 환영! |
+| **VS Code 문법 하이라이팅 확장** |  기여 환영 | PR 환영! |
 
-자세한 언어 스펙은 [`SPEC.md`](SPEC.md)를 참고해 주세요. 새로운 예제(`.usagi`), 다른 언어 포팅, 버그 제보, Star ⭐ 모두 큰 힘이 됩니다!
+자세한 언어 스펙은 [`SPEC.md`](SPEC.md)를 참고해 주세요. 다른 언어 포팅, 버그 제보, Star ⭐ 
 
 ---
 
