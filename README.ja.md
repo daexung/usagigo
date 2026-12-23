@@ -8,8 +8,8 @@
 
 [![Web Playground](https://img.shields.io/badge/Playground-Live-F59E0B?style=flat-square)](https://daexung.github.io/usagigo/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B.svg?style=flat-square)](LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
-[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-F59E0B?style=flat-square)](package.json)
+[![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-F59E0B?style=flat-square)](pyproject.toml)
 [![Dialects](https://img.shields.io/badge/Dialects-JP%20%7C%20KR%20%7C%20EN-F472B6?style=flat-square)](#日韓英対応-polyglot-chaos)
 [![Turing Complete](https://img.shields.io/badge/Turing-Complete-6366F1?style=flat-square)](SPEC.md)
 
@@ -131,18 +131,18 @@ UNA !!!              # 英語ジャンプ (3行目へ)
 
 インストール不要で [Web Playground](https://daexung.github.io/usagigo/) からそのまま実行できます。
 
-### CLI インストール (Node.js 18+)
+### CLI インストール (Python 3.8+)
 
 ```bash
-npm install -g github:daexung/usagigo
+pip install git+https://github.com/daexung/usagigo.git
 ```
 
-またはリポジトリをクローンしてローカルで実行できます。
+またはリポジトリをクローンしてローカルで実行できます。インストールせずに `python -m usagigo` で実行することもできます。
 
 ```bash
 git clone https://github.com/daexung/usagigo.git
 cd usagigo
-npm link
+pip install -e .
 ```
 
 ### 使い方
@@ -169,6 +169,14 @@ usagi oneline examples/countdown.usagi > one.usagi
 
 # 対話型 REPL
 usagi repl --lang ja
+```
+
+Python のコードから直接使うこともできます。
+
+```python
+from usagigo import run_usagi
+
+print(run_usagi("ツツ ウラウラ; ヤハ !! !!!; プリッ").output)  # 6
 ```
 
 ---
@@ -257,15 +265,22 @@ $ usagi -e "ツツ ウラウラ; ヤハ 3; プリッ"
 
 | 言語 | ステータス | パス |
 | :--- | :---: | :--- |
-| **JavaScript (Node.js + CLI + REPL)** | 公式実装 | [`src/index.js`](src/index.js), [`bin/usagi.js`](bin/usagi.js) |
+| **Python (基本)** | 公式実装 | [`usagigo/`](usagigo) |
+| **JavaScript (プレイグラウンド用)** | 公式実装 | [`src/index.js`](src/index.js), [`bin/usagi.js`](bin/usagi.js) |
 | **Web Playground (Browser)** | 公式実装 | [`web/index.html`](web/index.html) |
-| **Python** | PR 歓迎 | PR 歓迎! |
 | **Rust / Go / C / C++** | PR 歓迎 | PR 歓迎! |
 | **VS Code シンタックスハイライト拡張** | PR 歓迎 | PR 歓迎! |
 
 詳しい言語仕様は [`SPEC.md`](SPEC.md) をご覧ください。他言語ポーティング、バグ報告、Star、すべて歓迎します!
 
-プレイグラウンドは CLI と同じ `src/index.js` を読み込みます。クローンしたリポジトリで次のコマンドを実行し、`http://localhost:8080` を開いてください。
+ブラウザは Python を直接実行できないため、プレイグラウンドは JavaScript 版(`src/index.js`)を使います。2つの版は `test/cases.json` の同じテストに合格する必要があります。文法を変えるときは両方を直してください。
+
+```bash
+python -m unittest discover test/python
+npm test
+```
+
+プレイグラウンドを手元で動かすには、次のコマンドを実行して `http://localhost:8080` を開いてください。(Node.js 18+ が必要)
 
 ```bash
 npm run web

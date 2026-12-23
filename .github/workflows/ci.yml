@@ -18,3 +18,16 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm test
+
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.8', '3.10', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m unittest discover test/python
+      - run: pip install . && cd / && usagi -e "쯔쯔 우라우라; 야하 !! !!!; 뿌릿"

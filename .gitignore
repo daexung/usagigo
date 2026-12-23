@@ -3,3 +3,8 @@ node_modules/
 *.log
 .env
 web/usagi-core.js
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/

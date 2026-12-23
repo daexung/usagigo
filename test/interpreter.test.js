@@ -325,3 +325,19 @@ test('every translated element of the Playground has text in all three languages
     assert.ok(table[key].every(Boolean), key);
   }
 });
+
+test('shared cases: this version and the Python version behave the same', () => {
+  const cases = JSON.parse(fs.readFileSync(path.join(__dirname, 'cases.json'), 'utf8'));
+  const snake = name => name.replace(/[A-Z]/g, ch => `_${ch.toLowerCase()}`);
+  for (const c of cases) {
+    try {
+      const { output, exitCode } = runUsagi(c.code, c.stdin);
+      assert.deepEqual([output, exitCode, undefined], [c.output, c.exitCode, c.error], c.name);
+    } catch (err) {
+      if (!(err instanceof UsagiError)) throw err;
+      assert.deepEqual({ reason: snake(err.reason), line: err.line, message: err.message, hint: err.hint }, c.error, c.name);
+    }
+    for (const lang of ['ko', 'ja', 'en']) assert.equal(convertCode(c.code, lang), c.convert[lang], c.name);
+    assert.equal(toOneLiner(c.code), c.oneLiner, c.name);
+  }
+});

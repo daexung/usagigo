@@ -8,8 +8,8 @@
 
 [![Web Playground](https://img.shields.io/badge/Playground-Live-F59E0B?style=flat-square)](https://daexung.github.io/usagigo/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B.svg?style=flat-square)](LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
-[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-F59E0B?style=flat-square)](package.json)
+[![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-F59E0B?style=flat-square)](pyproject.toml)
 [![Dialects](https://img.shields.io/badge/Dialects-KR%20%7C%20JP%20%7C%20EN-F472B6?style=flat-square)](#한일영-지원-polyglot-chaos)
 [![Turing Complete](https://img.shields.io/badge/Turing-Complete-6366F1?style=flat-square)](SPEC.md)
 
@@ -133,18 +133,18 @@ UNA !!!              # 영어 점프 (3번째 줄로)
 
 별도 설치 없이 [Web Playground](https://daexung.github.io/usagigo/)에서 바로 실행할 수 있습니다.
 
-### CLI 설치 (Node.js 18+)
+### CLI 설치 (Python 3.8+)
 
 ```bash
-npm install -g github:daexung/usagigo
+pip install git+https://github.com/daexung/usagigo.git
 ```
 
-또는 저장소를 직접 클론해서 실행할 수 있습니다.
+또는 저장소를 직접 클론해서 실행할 수 있습니다. 설치하지 않고 `python -m usagigo` 로 실행해도 됩니다.
 
 ```bash
 git clone https://github.com/daexung/usagigo.git
 cd usagigo
-npm link
+pip install -e .
 ```
 
 ### 사용법
@@ -171,6 +171,14 @@ usagi oneline examples/countdown.usagi > one.usagi
 
 # 대화형 REPL
 usagi repl
+```
+
+파이썬 코드에서 바로 쓸 수도 있습니다.
+
+```python
+from usagigo import run_usagi
+
+print(run_usagi("쯔쯔 우라우라; 야하 !! !!!; 뿌릿").output)  # 6
 ```
 
 ---
@@ -259,15 +267,22 @@ $ usagi -e "쯔쯔 우라우라; 야하 3; 뿌릿"
 
 | 언어 | 상태 | 구현 위치 |
 | :--- | :---: | :--- |
-| **JavaScript (Node.js + CLI + REPL)** | 공식 지원 | [`src/index.js`](src/index.js), [`bin/usagi.js`](bin/usagi.js) |
+| **Python (기본)** | 공식 지원 | [`usagigo/`](usagigo) |
+| **JavaScript (플레이그라운드용)** | 공식 지원 | [`src/index.js`](src/index.js), [`bin/usagi.js`](bin/usagi.js) |
 | **Web Playground (Browser)** | 공식 지원 | [`web/index.html`](web/index.html) |
-| **Python** | 기여 환영 | PR 환영! |
 | **Rust / Go / C / C++** | 기여 환영 | PR 환영! |
 | **VS Code 문법 하이라이팅 확장** | 기여 환영 | PR 환영! |
 
 자세한 언어 스펙은 [`SPEC.md`](SPEC.md)를 참고해 주세요. 다른 언어 포팅, 버그 제보, Star 모두 환영합니다!
 
-플레이그라운드는 CLI와 같은 `src/index.js`를 불러옵니다. 저장소를 클론한 뒤 아래 명령으로 띄우고 `http://localhost:8080`을 여세요.
+브라우저는 파이썬을 바로 실행하지 못해서 플레이그라운드는 자바스크립트 버전(`src/index.js`)을 씁니다. 두 버전은 `test/cases.json`의 같은 테스트를 통과해야 합니다. 문법을 바꿀 때는 양쪽을 함께 고쳐 주세요.
+
+```bash
+python -m unittest discover test/python
+npm test
+```
+
+플레이그라운드를 내 컴퓨터에서 띄우려면 아래 명령을 실행하고 `http://localhost:8080`을 여세요. (Node.js 18+ 필요)
 
 ```bash
 npm run web

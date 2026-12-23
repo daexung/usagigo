@@ -1,0 +1,1360 @@
+[
+ {
+  "name": "examples/countdown.usagi",
+  "code": "쯔쯔 우라우라\n푸루 !!!!! # 5부터 시작\n푸루야 푸루? # 푸루가 0이 될 때까지 반복\n  야하 푸루\n  이~\n  푸루 푸루~\n후운~\n우~라~ \"끝!\"\n뿌릿\n",
+  "stdin": "5",
+  "output": "5\n4\n3\n2\n1\n끝!",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 !!!!! # 5부터 시작\n푸루야 푸루? # 푸루가 0이 될 때까지 반복\n  야하 푸루\n  이~\n  푸루 푸루~\n후운~\n우~라~ \"끝!\"\n뿌릿\n",
+   "ja": "ツツ ウラウラ\nプル !!!!! # 5부터 시작\nプルヤ プル? # 푸루가 0이 될 때까지 반복\n  ヤハ プル\n  イ〜\n  プル プル~\nフーン〜\nウ〜ラ〜 \"끝!\"\nプリッ\n",
+   "en": "TSUTSU URAURA\nPURU !!!!! # 5부터 시작\nPURUYA PURU? # 푸루가 0이 될 때까지 반복\n  YAHA PURU\n  II~\n  PURU PURU~\nHUUN~\nU~RA~ \"끝!\"\nPURIT\n"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 !!!!!; 푸루야 푸루?; 야하 푸루; 이~; 푸루 푸루~; 후운~; 우~라~ \"끝!\"; 뿌릿"
+ },
+ {
+  "name": "examples/factorial.usagi",
+  "code": "쯔쯔 우라우라\n푸루 하아? # 입력값 N\n푸루루 ! # 결과값 = 1\n푸루야 푸루?\n  푸루루 푸루 푸루루 # 결과 = N * 결과\n  푸루 푸루~ # N = N - 1\n후운~\n야하 푸루루\n뿌릿\n",
+  "stdin": "5",
+  "output": "120",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 하아? # 입력값 N\n푸루루 ! # 결과값 = 1\n푸루야 푸루?\n  푸루루 푸루 푸루루 # 결과 = N * 결과\n  푸루 푸루~ # N = N - 1\n후운~\n야하 푸루루\n뿌릿\n",
+   "ja": "ツツ ウラウラ\nプル ハァ? # 입력값 N\nプルル ! # 결과값 = 1\nプルヤ プル?\n  プルル プル プルル # 결과 = N * 결과\n  プル プル~ # N = N - 1\nフーン〜\nヤハ プルル\nプリッ\n",
+   "en": "TSUTSU URAURA\nPURU HAA? # 입력값 N\nPURURU ! # 결과값 = 1\nPURUYA PURU?\n  PURURU PURU PURURU # 결과 = N * 결과\n  PURU PURU~ # N = N - 1\nHUUN~\nYAHA PURURU\nPURIT\n"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 하아?; 푸루루 !; 푸루야 푸루?; 푸루루 푸루 푸루루; 푸루 푸루~; 후운~; 야하 푸루루; 뿌릿"
+ },
+ {
+  "name": "examples/fibonacci.usagi",
+  "code": "쯔쯔 우라우라\n푸루 ! # a = 1\n푸루루 ! # b = 1\n푸루루루 !!!!!!!!! # 9번 더 출력\n야하 푸루\n푸루야 푸루루루?\n  우~라~ \" \"\n  푸루루루루 푸루푸루루 # next = a + b\n  푸루 푸루루 # a = b\n  푸루루 푸루루루루 # b = next\n  야하 푸루\n  푸루루루 푸루루루~\n후운~\n이~\n뿌릿\n",
+  "stdin": "5",
+  "output": "1 1 2 3 5 8 13 21 34 55\n",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 ! # a = 1\n푸루루 ! # b = 1\n푸루루루 !!!!!!!!! # 9번 더 출력\n야하 푸루\n푸루야 푸루루루?\n  우~라~ \" \"\n  푸루루루루 푸루푸루루 # next = a + b\n  푸루 푸루루 # a = b\n  푸루루 푸루루루루 # b = next\n  야하 푸루\n  푸루루루 푸루루루~\n후운~\n이~\n뿌릿\n",
+   "ja": "ツツ ウラウラ\nプル ! # a = 1\nプルル ! # b = 1\nプルルル !!!!!!!!! # 9번 더 출력\nヤハ プル\nプルヤ プルルル?\n  ウ〜ラ〜 \" \"\n  プルルルル プルプルル # next = a + b\n  プル プルル # a = b\n  プルル プルルルル # b = next\n  ヤハ プル\n  プルルル プルルル~\nフーン〜\nイ〜\nプリッ\n",
+   "en": "TSUTSU URAURA\nPURU ! # a = 1\nPURURU ! # b = 1\nPURURURU !!!!!!!!! # 9번 더 출력\nYAHA PURU\nPURUYA PURURURU?\n  U~RA~ \" \"\n  PURURURURU PURUPURURU # next = a + b\n  PURU PURURU # a = b\n  PURURU PURURURURU # b = next\n  YAHA PURU\n  PURURURU PURURURU~\nHUUN~\nII~\nPURIT\n"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 !; 푸루루 !; 푸루루루 !!!!!!!!!; 야하 푸루; 푸루야 푸루루루?; 우~라~ \" \"; 푸루루루루 푸루푸루루; 푸루 푸루루; 푸루루 푸루루루루; 야하 푸루; 푸루루루 푸루루루~; 후운~; 이~; 뿌릿"
+ },
+ {
+  "name": "examples/function.usagi",
+  "code": "쯔쯔 우라우라\n먀아 # 1번 함수\n  야하 푸루\n  후웅 푸루? 우~라~ \"은 0이다\\n\"\n  하아?하아? 우~라~ \"은 0이 아니다\\n\"\n하!\n푸루 !!!\n우라! # 1번 함수 실행\n푸루 푸루~~~\n우라!\n뿌릿\n",
+  "stdin": "5",
+  "output": "3은 0이 아니다\n0은 0이다\n",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n먀아 # 1번 함수\n  야하 푸루\n  후웅 푸루? 우~라~ \"은 0이다\\n\"\n  하아?하아? 우~라~ \"은 0이 아니다\\n\"\n하!\n푸루 !!!\n우라! # 1번 함수 실행\n푸루 푸루~~~\n우라!\n뿌릿\n",
+   "ja": "ツツ ウラウラ\nミャア # 1번 함수\n  ヤハ プル\n  フゥン プル? ウ〜ラ〜 \"은 0이다\\n\"\n  ハァ?ハァ? ウ〜ラ〜 \"은 0이 아니다\\n\"\nハ!\nプル !!!\nウラ! # 1번 함수 실행\nプル プル~~~\nウラ!\nプリッ\n",
+   "en": "TSUTSU URAURA\nMYAA # 1번 함수\n  YAHA PURU\n  FUUN PURU? U~RA~ \"은 0이다\\n\"\n  HAA?HAA? U~RA~ \"은 0이 아니다\\n\"\nHA!\nPURU !!!\nURA! # 1번 함수 실행\nPURU PURU~~~\nURA!\nPURIT\n"
+  },
+  "oneLiner": "쯔쯔 우라우라; 먀아; 야하 푸루; 후웅 푸루? 우~라~ \"은 0이다\\n\"; 하아?하아? 우~라~ \"은 0이 아니다\\n\"; 하!; 푸루 !!!; 우라!; 푸루 푸루~~~; 우라!; 뿌릿"
+ },
+ {
+  "name": "examples/gugudan.usagi",
+  "code": "쯔쯔 우라우라\n푸루 !! # 2단부터 9단까지\n푸루야 푸루~~~~~~~~~~? # 10이 되면 끝\n  푸루루 ! # 곱하는 수 1~9\n  푸루야 푸루루~~~~~~~~~~?\n    야하 푸루\n    우~라~ \" * \"\n    야하 푸루루\n    우~라~ \" = \"\n    야하 푸루 푸루루\n    이~\n    푸루루 푸루루!\n  후운~\n  이~\n  푸루 푸루!\n후운~\n뿌릿\n",
+  "stdin": "5",
+  "output": "2 * 1 = 2\n2 * 2 = 4\n2 * 3 = 6\n2 * 4 = 8\n2 * 5 = 10\n2 * 6 = 12\n2 * 7 = 14\n2 * 8 = 16\n2 * 9 = 18\n\n3 * 1 = 3\n3 * 2 = 6\n3 * 3 = 9\n3 * 4 = 12\n3 * 5 = 15\n3 * 6 = 18\n3 * 7 = 21\n3 * 8 = 24\n3 * 9 = 27\n\n4 * 1 = 4\n4 * 2 = 8\n4 * 3 = 12\n4 * 4 = 16\n4 * 5 = 20\n4 * 6 = 24\n4 * 7 = 28\n4 * 8 = 32\n4 * 9 = 36\n\n5 * 1 = 5\n5 * 2 = 10\n5 * 3 = 15\n5 * 4 = 20\n5 * 5 = 25\n5 * 6 = 30\n5 * 7 = 35\n5 * 8 = 40\n5 * 9 = 45\n\n6 * 1 = 6\n6 * 2 = 12\n6 * 3 = 18\n6 * 4 = 24\n6 * 5 = 30\n6 * 6 = 36\n6 * 7 = 42\n6 * 8 = 48\n6 * 9 = 54\n\n7 * 1 = 7\n7 * 2 = 14\n7 * 3 = 21\n7 * 4 = 28\n7 * 5 = 35\n7 * 6 = 42\n7 * 7 = 49\n7 * 8 = 56\n7 * 9 = 63\n\n8 * 1 = 8\n8 * 2 = 16\n8 * 3 = 24\n8 * 4 = 32\n8 * 5 = 40\n8 * 6 = 48\n8 * 7 = 56\n8 * 8 = 64\n8 * 9 = 72\n\n9 * 1 = 9\n9 * 2 = 18\n9 * 3 = 27\n9 * 4 = 36\n9 * 5 = 45\n9 * 6 = 54\n9 * 7 = 63\n9 * 8 = 72\n9 * 9 = 81\n\n",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 !! # 2단부터 9단까지\n푸루야 푸루~~~~~~~~~~? # 10이 되면 끝\n  푸루루 ! # 곱하는 수 1~9\n  푸루야 푸루루~~~~~~~~~~?\n    야하 푸루\n    우~라~ \" * \"\n    야하 푸루루\n    우~라~ \" = \"\n    야하 푸루 푸루루\n    이~\n    푸루루 푸루루!\n  후운~\n  이~\n  푸루 푸루!\n후운~\n뿌릿\n",
+   "ja": "ツツ ウラウラ\nプル !! # 2단부터 9단까지\nプルヤ プル~~~~~~~~~~? # 10이 되면 끝\n  プルル ! # 곱하는 수 1~9\n  プルヤ プルル~~~~~~~~~~?\n    ヤハ プル\n    ウ〜ラ〜 \" * \"\n    ヤハ プルル\n    ウ〜ラ〜 \" = \"\n    ヤハ プル プルル\n    イ〜\n    プルル プルル!\n  フーン〜\n  イ〜\n  プル プル!\nフーン〜\nプリッ\n",
+   "en": "TSUTSU URAURA\nPURU !! # 2단부터 9단까지\nPURUYA PURU~~~~~~~~~~? # 10이 되면 끝\n  PURURU ! # 곱하는 수 1~9\n  PURUYA PURURU~~~~~~~~~~?\n    YAHA PURU\n    U~RA~ \" * \"\n    YAHA PURURU\n    U~RA~ \" = \"\n    YAHA PURU PURURU\n    II~\n    PURURU PURURU!\n  HUUN~\n  II~\n  PURU PURU!\nHUUN~\nPURIT\n"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 !!; 푸루야 푸루~~~~~~~~~~?; 푸루루 !; 푸루야 푸루루~~~~~~~~~~?; 야하 푸루; 우~라~ \" * \"; 야하 푸루루; 우~라~ \" = \"; 야하 푸루 푸루루; 이~; 푸루루 푸루루!; 후운~; 이~; 푸루 푸루!; 후운~; 뿌릿"
+ },
+ {
+  "name": "examples/helloworld.usagi",
+  "code": "쯔쯔 우라우라\n우~라~ \"Hello, World!\"\n뿌릿\n",
+  "stdin": "5",
+  "output": "Hello, World!",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n우~라~ \"Hello, World!\"\n뿌릿\n",
+   "ja": "ツツ ウラウラ\nウ〜ラ〜 \"Hello, World!\"\nプリッ\n",
+   "en": "TSUTSU URAURA\nU~RA~ \"Hello, World!\"\nPURIT\n"
+  },
+  "oneLiner": "쯔쯔 우라우라; 우~라~ \"Hello, World!\"; 뿌릿"
+ },
+ {
+  "name": "examples/pyramid.usagi",
+  "code": "쯔쯔 우라우라\n푸루 ! # 현재 층 = 1\n푸루루 !!!!! # 남은 층 = 5\n푸루야 푸루루?\n  푸루루루 푸루루~ # 공백 수\n  푸루야 푸루루루?\n    우~라~ \" \"\n    푸루루루 푸루루루~\n  후운~\n  푸루루루 푸루푸루~ # 별 수 = 층 + 층 - 1\n  푸루야 푸루루루?\n    우~라~ \"*\"\n    푸루루루 푸루루루~\n  후운~\n  이~\n  푸루 푸루!\n  푸루루 푸루루~\n후운~\n뿌릿\n",
+  "stdin": "5",
+  "output": "    *\n   ***\n  *****\n *******\n*********\n",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 ! # 현재 층 = 1\n푸루루 !!!!! # 남은 층 = 5\n푸루야 푸루루?\n  푸루루루 푸루루~ # 공백 수\n  푸루야 푸루루루?\n    우~라~ \" \"\n    푸루루루 푸루루루~\n  후운~\n  푸루루루 푸루푸루~ # 별 수 = 층 + 층 - 1\n  푸루야 푸루루루?\n    우~라~ \"*\"\n    푸루루루 푸루루루~\n  후운~\n  이~\n  푸루 푸루!\n  푸루루 푸루루~\n후운~\n뿌릿\n",
+   "ja": "ツツ ウラウラ\nプル ! # 현재 층 = 1\nプルル !!!!! # 남은 층 = 5\nプルヤ プルル?\n  プルルル プルル~ # 공백 수\n  プルヤ プルルル?\n    ウ〜ラ〜 \" \"\n    プルルル プルルル~\n  フーン〜\n  プルルル プルプル~ # 별 수 = 층 + 층 - 1\n  プルヤ プルルル?\n    ウ〜ラ〜 \"*\"\n    プルルル プルルル~\n  フーン〜\n  イ〜\n  プル プル!\n  プルル プルル~\nフーン〜\nプリッ\n",
+   "en": "TSUTSU URAURA\nPURU ! # 현재 층 = 1\nPURURU !!!!! # 남은 층 = 5\nPURUYA PURURU?\n  PURURURU PURURU~ # 공백 수\n  PURUYA PURURURU?\n    U~RA~ \" \"\n    PURURURU PURURURU~\n  HUUN~\n  PURURURU PURUPURU~ # 별 수 = 층 + 층 - 1\n  PURUYA PURURURU?\n    U~RA~ \"*\"\n    PURURURU PURURURU~\n  HUUN~\n  II~\n  PURU PURU!\n  PURURU PURURU~\nHUUN~\nPURIT\n"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 !; 푸루루 !!!!!; 푸루야 푸루루?; 푸루루루 푸루루~; 푸루야 푸루루루?; 우~라~ \" \"; 푸루루루 푸루루루~; 후운~; 푸루루루 푸루푸루~; 푸루야 푸루루루?; 우~라~ \"*\"; 푸루루루 푸루루루~; 후운~; 이~; 푸루 푸루!; 푸루루 푸루루~; 후운~; 뿌릿"
+ },
+ {
+  "name": "test/v1.0/countdown.usagi",
+  "code": "쯔쯔 우라우라\n푸루 !!!!! # 1번 변수(하) = 5\n야하 하\n이~\n푸루 하~\n후웅 하? 뿌릿\n우나 !!!\n뿌릿\n",
+  "stdin": "5",
+  "output": "5\n4\n3\n2\n1\n",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 !!!!! # 1번 변수(하) = 5\n야하 푸루\n이~\n푸루 푸루~\n후웅 푸루? 뿌릿\n우나 !!!\n뿌릿\n",
+   "ja": "ツツ ウラウラ\nプル !!!!! # 1번 변수(하) = 5\nヤハ プル\nイ〜\nプル プル~\nフゥン プル? プリッ\nウナ !!!\nプリッ\n",
+   "en": "TSUTSU URAURA\nPURU !!!!! # 1번 변수(하) = 5\nYAHA PURU\nII~\nPURU PURU~\nFUUN PURU? PURIT\nUNA !!!\nPURIT\n"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 !!!!!; 야하 하; 이~; 푸루 하~; 후웅 하? 뿌릿; 우나 !!!; 뿌릿"
+ },
+ {
+  "name": "test/v1.0/factorial.usagi",
+  "code": "쯔쯔 우라우라\n푸루 하아? # 입력값 N\n푸루루 ! # 결과 누적값 = 1\n후웅 하? 우나 !!!!!!!!\n푸루루 하 하하 # acc = n * acc\n푸루 하~ # n = n - 1\n우나 !!!!\n야하 하하\n뿌릿\n",
+  "stdin": "5",
+  "output": "120",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 하아? # 입력값 N\n푸루루 ! # 결과 누적값 = 1\n후웅 푸루? 우나 !!!!!!!!\n푸루루 푸루 푸루루 # acc = n * acc\n푸루 푸루~ # n = n - 1\n우나 !!!!\n야하 푸루루\n뿌릿\n",
+   "ja": "ツツ ウラウラ\nプル ハァ? # 입력값 N\nプルル ! # 결과 누적값 = 1\nフゥン プル? ウナ !!!!!!!!\nプルル プル プルル # acc = n * acc\nプル プル~ # n = n - 1\nウナ !!!!\nヤハ プルル\nプリッ\n",
+   "en": "TSUTSU URAURA\nPURU HAA? # 입력값 N\nPURURU ! # 결과 누적값 = 1\nFUUN PURU? UNA !!!!!!!!\nPURURU PURU PURURU # acc = n * acc\nPURU PURU~ # n = n - 1\nUNA !!!!\nYAHA PURURU\nPURIT\n"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 하아?; 푸루루 !; 후웅 하? 우나 !!!!!!!!; 푸루루 하 하하; 푸루 하~; 우나 !!!!; 야하 하하; 뿌릿"
+ },
+ {
+  "name": "test/v1.0/fibonacci.usagi",
+  "code": "쯔쯔 우라우라\n푸루 ! # a = 1\n푸루루 ! # b = 1\n푸루루루 !!!!!!!!!! # count = 10\n야하 하\n푸루루루 하하하~\n후웅 하하하? 우나 !!!!!!!!!!!!!\n이~ !!!!!!!! !!!! # 공백(' ')\n푸루루루루 하!하하~ # next = a + b\n푸루 하하 # a = b\n푸루루 하하하하 # b = next\n우나 !!!!!\n이~\n뿌릿\n",
+  "stdin": "5",
+  "output": "1 1 2 3 5 8 13 21 34 55\n",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 ! # a = 1\n푸루루 ! # b = 1\n푸루루루 !!!!!!!!!! # count = 10\n야하 푸루\n푸루루루 푸루루루~\n후웅 푸루루루? 우나 !!!!!!!!!!!!!\n이~ !!!!!!!! !!!! # 공백(' ')\n푸루루루루 푸루!푸루루~ # next = a + b\n푸루 푸루루 # a = b\n푸루루 푸루루루루 # b = next\n우나 !!!!!\n이~\n뿌릿\n",
+   "ja": "ツツ ウラウラ\nプル ! # a = 1\nプルル ! # b = 1\nプルルル !!!!!!!!!! # count = 10\nヤハ プル\nプルルル プルルル~\nフゥン プルルル? ウナ !!!!!!!!!!!!!\nイ〜 !!!!!!!! !!!! # 공백(' ')\nプルルルル プル!プルル~ # next = a + b\nプル プルル # a = b\nプルル プルルルル # b = next\nウナ !!!!!\nイ〜\nプリッ\n",
+   "en": "TSUTSU URAURA\nPURU ! # a = 1\nPURURU ! # b = 1\nPURURURU !!!!!!!!!! # count = 10\nYAHA PURU\nPURURURU PURURURU~\nFUUN PURURURU? UNA !!!!!!!!!!!!!\nII~ !!!!!!!! !!!! # 공백(' ')\nPURURURURU PURU!PURURU~ # next = a + b\nPURU PURURU # a = b\nPURURU PURURURURU # b = next\nUNA !!!!!\nII~\nPURIT\n"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 !; 푸루루 !; 푸루루루 !!!!!!!!!!; 야하 하; 푸루루루 하하하~; 후웅 하하하? 우나 !!!!!!!!!!!!!; 이~ !!!!!!!! !!!!; 푸루루루루 하!하하~; 푸루 하하; 푸루루 하하하하; 우나 !!!!!; 이~; 뿌릿"
+ },
+ {
+  "name": "test/v1.0/gugudan.usagi",
+  "code": "쯔쯔 우라우라\n푸루 !! # 단(2~9)\n푸루루루 !!!!!! !!!!!!!!!! # 60 ('=' 출력용)\n푸루루 ! # 곱하는 수(1~9)\n야하 하\n이~ !!!!!!!! !!!!\n이~ !!!!!! !!!!!!!\n이~ !!!!!!!! !!!!\n야하 하하\n이~ !!!!!!!! !!!!\n이~ 하하하!\n이~ !!!!!!!! !!!!\n야하 하 하하\n이~\n푸루루 하하!\n후웅 하하~~~~~~~~~~? 우나 !!! !!!!!!\n우나 !!!!!\n푸루 하!\n후웅 하~~~~~~~~~~? 뿌릿\n이~\n우나 !!!!\n뿌릿\n",
+  "stdin": "5",
+  "output": "2 * 1 = 2\n2 * 2 = 4\n2 * 3 = 6\n2 * 4 = 8\n2 * 5 = 10\n2 * 6 = 12\n2 * 7 = 14\n2 * 8 = 16\n2 * 9 = 18\n\n3 * 1 = 3\n3 * 2 = 6\n3 * 3 = 9\n3 * 4 = 12\n3 * 5 = 15\n3 * 6 = 18\n3 * 7 = 21\n3 * 8 = 24\n3 * 9 = 27\n\n4 * 1 = 4\n4 * 2 = 8\n4 * 3 = 12\n4 * 4 = 16\n4 * 5 = 20\n4 * 6 = 24\n4 * 7 = 28\n4 * 8 = 32\n4 * 9 = 36\n\n5 * 1 = 5\n5 * 2 = 10\n5 * 3 = 15\n5 * 4 = 20\n5 * 5 = 25\n5 * 6 = 30\n5 * 7 = 35\n5 * 8 = 40\n5 * 9 = 45\n\n6 * 1 = 6\n6 * 2 = 12\n6 * 3 = 18\n6 * 4 = 24\n6 * 5 = 30\n6 * 6 = 36\n6 * 7 = 42\n6 * 8 = 48\n6 * 9 = 54\n\n7 * 1 = 7\n7 * 2 = 14\n7 * 3 = 21\n7 * 4 = 28\n7 * 5 = 35\n7 * 6 = 42\n7 * 7 = 49\n7 * 8 = 56\n7 * 9 = 63\n\n8 * 1 = 8\n8 * 2 = 16\n8 * 3 = 24\n8 * 4 = 32\n8 * 5 = 40\n8 * 6 = 48\n8 * 7 = 56\n8 * 8 = 64\n8 * 9 = 72\n\n9 * 1 = 9\n9 * 2 = 18\n9 * 3 = 27\n9 * 4 = 36\n9 * 5 = 45\n9 * 6 = 54\n9 * 7 = 63\n9 * 8 = 72\n9 * 9 = 81\n",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 !! # 단(2~9)\n푸루루루 !!!!!! !!!!!!!!!! # 60 ('=' 출력용)\n푸루루 ! # 곱하는 수(1~9)\n야하 푸루\n이~ !!!!!!!! !!!!\n이~ !!!!!! !!!!!!!\n이~ !!!!!!!! !!!!\n야하 푸루루\n이~ !!!!!!!! !!!!\n이~ 푸루루루!\n이~ !!!!!!!! !!!!\n야하 푸루 푸루루\n이~\n푸루루 푸루루!\n후웅 푸루루~~~~~~~~~~? 우나 !!! !!!!!!\n우나 !!!!!\n푸루 푸루!\n후웅 푸루~~~~~~~~~~? 뿌릿\n이~\n우나 !!!!\n뿌릿\n",
+   "ja": "ツツ ウラウラ\nプル !! # 단(2~9)\nプルルル !!!!!! !!!!!!!!!! # 60 ('=' 출력용)\nプルル ! # 곱하는 수(1~9)\nヤハ プル\nイ〜 !!!!!!!! !!!!\nイ〜 !!!!!! !!!!!!!\nイ〜 !!!!!!!! !!!!\nヤハ プルル\nイ〜 !!!!!!!! !!!!\nイ〜 プルルル!\nイ〜 !!!!!!!! !!!!\nヤハ プル プルル\nイ〜\nプルル プルル!\nフゥン プルル~~~~~~~~~~? ウナ !!! !!!!!!\nウナ !!!!!\nプル プル!\nフゥン プル~~~~~~~~~~? プリッ\nイ〜\nウナ !!!!\nプリッ\n",
+   "en": "TSUTSU URAURA\nPURU !! # 단(2~9)\nPURURURU !!!!!! !!!!!!!!!! # 60 ('=' 출력용)\nPURURU ! # 곱하는 수(1~9)\nYAHA PURU\nII~ !!!!!!!! !!!!\nII~ !!!!!! !!!!!!!\nII~ !!!!!!!! !!!!\nYAHA PURURU\nII~ !!!!!!!! !!!!\nII~ PURURURU!\nII~ !!!!!!!! !!!!\nYAHA PURU PURURU\nII~\nPURURU PURURU!\nFUUN PURURU~~~~~~~~~~? UNA !!! !!!!!!\nUNA !!!!!\nPURU PURU!\nFUUN PURU~~~~~~~~~~? PURIT\nII~\nUNA !!!!\nPURIT\n"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 !!; 푸루루루 !!!!!! !!!!!!!!!!; 푸루루 !; 야하 하; 이~ !!!!!!!! !!!!; 이~ !!!!!! !!!!!!!; 이~ !!!!!!!! !!!!; 야하 하하; 이~ !!!!!!!! !!!!; 이~ 하하하!; 이~ !!!!!!!! !!!!; 야하 하 하하; 이~; 푸루루 하하!; 후웅 하하~~~~~~~~~~? 우나 !!! !!!!!!; 우나 !!!!!; 푸루 하!; 후웅 하~~~~~~~~~~? 뿌릿; 이~; 우나 !!!!; 뿌릿"
+ },
+ {
+  "name": "test/v1.0/helloworld.usagi",
+  "code": "쯔쯔 우라우라\n푸루 !!!!!!!! !!!!!!!!!\n이~ 하\n푸루 !!!!!!!!!! !!!!!!!!!!\n이~ 하!\n이~ 하!!!!!!!!\n이~ 하!!!!!!!!\n푸루 !!!!!!!!!! !!!!!!!!!!!\n이~ 하!\n푸루 !!!! !!!!!!!!!!!\n이~ 하\n푸루 !!!! !!!!!!!!\n이~ 하\n푸루 !!!!!!!! !!!!!!!!!!!\n이~ 하~\n푸루 !!!!!!!!!! !!!!!!!!!!!\n이~ 하!\n이~ 하!!!!\n이~ 하~~\n이~ 하~~~~~~~~~~\n푸루 !!! !!!!!!!!!!!\n이~ 하\n뿌릿\n",
+  "stdin": "5",
+  "output": "Hello, World!",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 !!!!!!!! !!!!!!!!!\n이~ 푸루\n푸루 !!!!!!!!!! !!!!!!!!!!\n이~ 푸루!\n이~ 푸루!!!!!!!!\n이~ 푸루!!!!!!!!\n푸루 !!!!!!!!!! !!!!!!!!!!!\n이~ 푸루!\n푸루 !!!! !!!!!!!!!!!\n이~ 푸루\n푸루 !!!! !!!!!!!!\n이~ 푸루\n푸루 !!!!!!!! !!!!!!!!!!!\n이~ 푸루~\n푸루 !!!!!!!!!! !!!!!!!!!!!\n이~ 푸루!\n이~ 푸루!!!!\n이~ 푸루~~\n이~ 푸루~~~~~~~~~~\n푸루 !!! !!!!!!!!!!!\n이~ 푸루\n뿌릿\n",
+   "ja": "ツツ ウラウラ\nプル !!!!!!!! !!!!!!!!!\nイ〜 プル\nプル !!!!!!!!!! !!!!!!!!!!\nイ〜 プル!\nイ〜 プル!!!!!!!!\nイ〜 プル!!!!!!!!\nプル !!!!!!!!!! !!!!!!!!!!!\nイ〜 プル!\nプル !!!! !!!!!!!!!!!\nイ〜 プル\nプル !!!! !!!!!!!!\nイ〜 プル\nプル !!!!!!!! !!!!!!!!!!!\nイ〜 プル~\nプル !!!!!!!!!! !!!!!!!!!!!\nイ〜 プル!\nイ〜 プル!!!!\nイ〜 プル~~\nイ〜 プル~~~~~~~~~~\nプル !!! !!!!!!!!!!!\nイ〜 プル\nプリッ\n",
+   "en": "TSUTSU URAURA\nPURU !!!!!!!! !!!!!!!!!\nII~ PURU\nPURU !!!!!!!!!! !!!!!!!!!!\nII~ PURU!\nII~ PURU!!!!!!!!\nII~ PURU!!!!!!!!\nPURU !!!!!!!!!! !!!!!!!!!!!\nII~ PURU!\nPURU !!!! !!!!!!!!!!!\nII~ PURU\nPURU !!!! !!!!!!!!\nII~ PURU\nPURU !!!!!!!! !!!!!!!!!!!\nII~ PURU~\nPURU !!!!!!!!!! !!!!!!!!!!!\nII~ PURU!\nII~ PURU!!!!\nII~ PURU~~\nII~ PURU~~~~~~~~~~\nPURU !!! !!!!!!!!!!!\nII~ PURU\nPURIT\n"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 !!!!!!!! !!!!!!!!!; 이~ 하; 푸루 !!!!!!!!!! !!!!!!!!!!; 이~ 하!; 이~ 하!!!!!!!!; 이~ 하!!!!!!!!; 푸루 !!!!!!!!!! !!!!!!!!!!!; 이~ 하!; 푸루 !!!! !!!!!!!!!!!; 이~ 하; 푸루 !!!! !!!!!!!!; 이~ 하; 푸루 !!!!!!!! !!!!!!!!!!!; 이~ 하~; 푸루 !!!!!!!!!! !!!!!!!!!!!; 이~ 하!; 이~ 하!!!!; 이~ 하~~; 이~ 하~~~~~~~~~~; 푸루 !!! !!!!!!!!!!!; 이~ 하; 뿌릿"
+ },
+ {
+  "name": "test/v1.0/pyramid.usagi",
+  "code": "쯔쯔 우라우라\n푸루 ! # row = 1\n푸루루 !!!!! # totalRows = 5\n푸루루루 하 ~\n푸루루루 하하!하하하~ # spaces = 5 - row\n후웅 하하하? 우나 !! !!!!!\n이~ !!!!!!!! !!!! # ' '\n푸루루루 하하하~\n우나 !!!!!!\n푸루루루루 하 !!\n푸루루루루 하하하하~ # stars = 2 * row - 1\n이~ !!!!!! !!!!!!! # '*'\n푸루루루루 하하하하~\n후웅 하하하하? 우나 !!!! !!!!\n우나 !!! !!!!\n이~\n푸루 하!\n후웅 하~~~~~~? 뿌릿\n우나 !!!!\n뿌릿\n",
+  "stdin": "5",
+  "output": "    *\n   ***\n  *****\n *******\n*********\n",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 ! # row = 1\n푸루루 !!!!! # totalRows = 5\n푸루루루 푸루 ~\n푸루루루 푸루루!푸루루루~ # spaces = 5 - row\n후웅 푸루루루? 우나 !! !!!!!\n이~ !!!!!!!! !!!! # ' '\n푸루루루 푸루루루~\n우나 !!!!!!\n푸루루루루 푸루 !!\n푸루루루루 푸루루루루~ # stars = 2 * row - 1\n이~ !!!!!! !!!!!!! # '*'\n푸루루루루 푸루루루루~\n후웅 푸루루루루? 우나 !!!! !!!!\n우나 !!! !!!!\n이~\n푸루 푸루!\n후웅 푸루~~~~~~? 뿌릿\n우나 !!!!\n뿌릿\n",
+   "ja": "ツツ ウラウラ\nプル ! # row = 1\nプルル !!!!! # totalRows = 5\nプルルル プル ~\nプルルル プルル!プルルル~ # spaces = 5 - row\nフゥン プルルル? ウナ !! !!!!!\nイ〜 !!!!!!!! !!!! # ' '\nプルルル プルルル~\nウナ !!!!!!\nプルルルル プル !!\nプルルルル プルルルル~ # stars = 2 * row - 1\nイ〜 !!!!!! !!!!!!! # '*'\nプルルルル プルルルル~\nフゥン プルルルル? ウナ !!!! !!!!\nウナ !!! !!!!\nイ〜\nプル プル!\nフゥン プル~~~~~~? プリッ\nウナ !!!!\nプリッ\n",
+   "en": "TSUTSU URAURA\nPURU ! # row = 1\nPURURU !!!!! # totalRows = 5\nPURURURU PURU ~\nPURURURU PURURU!PURURURU~ # spaces = 5 - row\nFUUN PURURURU? UNA !! !!!!!\nII~ !!!!!!!! !!!! # ' '\nPURURURU PURURURU~\nUNA !!!!!!\nPURURURURU PURU !!\nPURURURURU PURURURURU~ # stars = 2 * row - 1\nII~ !!!!!! !!!!!!! # '*'\nPURURURURU PURURURURU~\nFUUN PURURURURU? UNA !!!! !!!!\nUNA !!! !!!!\nII~\nPURU PURU!\nFUUN PURU~~~~~~? PURIT\nUNA !!!!\nPURIT\n"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 !; 푸루루 !!!!!; 푸루루루 하 ~; 푸루루루 하하!하하하~; 후웅 하하하? 우나 !! !!!!!; 이~ !!!!!!!! !!!!; 푸루루루 하하하~; 우나 !!!!!!; 푸루루루루 하 !!; 푸루루루루 하하하하~; 이~ !!!!!! !!!!!!!; 푸루루루루 하하하하~; 후웅 하하하하? 우나 !!!! !!!!; 우나 !!! !!!!; 이~; 푸루 하!; 후웅 하~~~~~~? 뿌릿; 우나 !!!!; 뿌릿"
+ },
+ {
+  "name": "mixed languages",
+  "code": "쯔쯔 우라우라\n푸루 !!!!!\nヤハ PURU\nII~\nPURU ハ~\nフゥン 푸루? PURIT\nUNA !!!\n뿌릿",
+  "stdin": "",
+  "output": "5\n4\n3\n2\n1\n",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 !!!!!\n야하 푸루\n이~\n푸루 푸루~\n후웅 푸루? 뿌릿\n우나 !!!\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル !!!!!\nヤハ プル\nイ〜\nプル プル~\nフゥン プル? プリッ\nウナ !!!\nプリッ",
+   "en": "TSUTSU URAURA\nPURU !!!!!\nYAHA PURU\nII~\nPURU PURU~\nFUUN PURU? PURIT\nUNA !!!\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 !!!!!; ヤハ PURU; II~; PURU ハ~; フゥン 푸루? PURIT; UNA !!!; 뿌릿"
+ },
+ {
+  "name": "adding and multiplying",
+  "code": "쯔쯔 우라우라\n푸루 !!!\n푸루루 !!!!\n야하 푸루푸루루\n이~\n야하 푸루 푸루루\n이~\n야하 푸루! ~~\n뿌릿",
+  "stdin": "",
+  "output": "7\n12\n-8",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 !!!\n푸루루 !!!!\n야하 푸루푸루루\n이~\n야하 푸루 푸루루\n이~\n야하 푸루! ~~\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル !!!\nプルル !!!!\nヤハ プルプルル\nイ〜\nヤハ プル プルル\nイ〜\nヤハ プル! ~~\nプリッ",
+   "en": "TSUTSU URAURA\nPURU !!!\nPURURU !!!!\nYAHA PURUPURURU\nII~\nYAHA PURU PURURU\nII~\nYAHA PURU! ~~\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 !!!; 푸루루 !!!!; 야하 푸루푸루루; 이~; 야하 푸루 푸루루; 이~; 야하 푸루! ~~; 뿌릿"
+ },
+ {
+  "name": "numbered variables",
+  "code": "쯔쯔 우라우라\n푸루 !!!\n푸루[[!]] !!!!!\n야하 [[!]]\n푸루[~] !\n야하 [~]\n뿌릿",
+  "stdin": "",
+  "output": "51",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 !!!\n푸루[[!]] !!!!!\n야하 [[!]]\n푸루[~] !\n야하 [~]\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル !!!\nプル[[!]] !!!!!\nヤハ [[!]]\nプル[~] !\nヤハ [~]\nプリッ",
+   "en": "TSUTSU URAURA\nPURU !!!\nPURU[[!]] !!!!!\nYAHA [[!]]\nPURU[~] !\nYAHA [~]\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 !!!; 푸루[[!]] !!!!!; 야하 [[!]]; 푸루[~] !; 야하 [~]; 뿌릿"
+ },
+ {
+  "name": "full-width symbols",
+  "code": "ツツ　ウラウラ\nプル　！！！　＃ メモ！\nヤハ　ハ～\nイ～\nプル［！！］　！\nヤハ ［！！］\nプリッ",
+  "stdin": "",
+  "output": "2\n1",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 !!! ＃ メモ！\n야하 푸루~\n이~\n푸루[!!] !\n야하 [!!]\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル !!! ＃ メモ！\nヤハ プル~\nイ〜\nプル[!!] !\nヤハ [!!]\nプリッ",
+   "en": "TSUTSU URAURA\nPURU !!! ＃ メモ！\nYAHA PURU~\nII~\nPURU[!!] !\nYAHA [!!]\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; プル !!!; ヤハ ハ~; イ~; プル[!!] !; ヤハ [!!]; プリッ"
+ },
+ {
+  "name": "quoted text",
+  "code": "쯔쯔 우라우라\n우~라~ \"a; b # c // d ！\\n\\\"q\\\" \\\\n\" # note\nウ〜ラ〜 “こんにちは！”\nU~RA~ \"\"\n뿌릿",
+  "stdin": "",
+  "output": "a; b # c // d ！\n\"q\" \\nこんにちは！",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n우~라~ \"a; b # c // d ！\\n\\\"q\\\" \\\\n\" # note\n우~라~ “こんにちは！”\n우~라~ \"\"\n뿌릿",
+   "ja": "ツツ ウラウラ\nウ〜ラ〜 \"a; b # c // d ！\\n\\\"q\\\" \\\\n\" # note\nウ〜ラ〜 “こんにちは！”\nウ〜ラ〜 \"\"\nプリッ",
+   "en": "TSUTSU URAURA\nU~RA~ \"a; b # c // d ！\\n\\\"q\\\" \\\\n\" # note\nU~RA~ “こんにちは！”\nU~RA~ \"\"\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 우~라~ \"a; b # c // d ！\\n\\\"q\\\" \\\\n\"; ウ~ラ~ “こんにちは！”; U~RA~ \"\"; 뿌릿"
+ },
+ {
+  "name": "nested loops and break",
+  "code": "쯔쯔 우라우라\n푸루야 !?\n  푸루야 !?\n    우깃!!\n  후운~\n  푸루 푸루!\n  후웅 푸루~~~? 우깃!!\n후운~\n야하 푸루\n뿌릿",
+  "stdin": "",
+  "output": "3",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루야 !?\n  푸루야 !?\n    우깃!!\n  후운~\n  푸루 푸루!\n  후웅 푸루~~~? 우깃!!\n후운~\n야하 푸루\n뿌릿",
+   "ja": "ツツ ウラウラ\nプルヤ !?\n  プルヤ !?\n    ウギッ!!\n  フーン〜\n  プル プル!\n  フゥン プル~~~? ウギッ!!\nフーン〜\nヤハ プル\nプリッ",
+   "en": "TSUTSU URAURA\nPURUYA !?\n  PURUYA !?\n    UGI!!\n  HUUN~\n  PURU PURU!\n  FUUN PURU~~~? UGI!!\nHUUN~\nYAHA PURU\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루야 !?; 푸루야 !?; 우깃!!; 후운~; 푸루 푸루!; 후웅 푸루~~~? 우깃!!; 후운~; 야하 푸루; 뿌릿"
+ },
+ {
+  "name": "else with 0",
+  "code": "쯔쯔 우라우라\n푸루 하아?\n후웅 푸루? 우~라~ \"0\"\n# note\n\n하아?하아? 후웅 푸루~? 우~라~ \"1\"\n하아?하아? 우~라~ \"many\"\n뿌릿",
+  "stdin": "0",
+  "output": "0",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 하아?\n후웅 푸루? 우~라~ \"0\"\n# note\n\n하아?하아? 후웅 푸루~? 우~라~ \"1\"\n하아?하아? 우~라~ \"many\"\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル ハァ?\nフゥン プル? ウ〜ラ〜 \"0\"\n# note\n\nハァ?ハァ? フゥン プル~? ウ〜ラ〜 \"1\"\nハァ?ハァ? ウ〜ラ〜 \"many\"\nプリッ",
+   "en": "TSUTSU URAURA\nPURU HAA?\nFUUN PURU? U~RA~ \"0\"\n# note\n\nHAA?HAA? FUUN PURU~? U~RA~ \"1\"\nHAA?HAA? U~RA~ \"many\"\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 하아?; 후웅 푸루? 우~라~ \"0\"; ; ; 하아?하아? 후웅 푸루~? 우~라~ \"1\"; 하아?하아? 우~라~ \"many\"; 뿌릿"
+ },
+ {
+  "name": "else with 1",
+  "code": "쯔쯔 우라우라\n푸루 하아?\n후웅 푸루? 우~라~ \"0\"\n# note\n\n하아?하아? 후웅 푸루~? 우~라~ \"1\"\n하아?하아? 우~라~ \"many\"\n뿌릿",
+  "stdin": "1",
+  "output": "1",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 하아?\n후웅 푸루? 우~라~ \"0\"\n# note\n\n하아?하아? 후웅 푸루~? 우~라~ \"1\"\n하아?하아? 우~라~ \"many\"\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル ハァ?\nフゥン プル? ウ〜ラ〜 \"0\"\n# note\n\nハァ?ハァ? フゥン プル~? ウ〜ラ〜 \"1\"\nハァ?ハァ? ウ〜ラ〜 \"many\"\nプリッ",
+   "en": "TSUTSU URAURA\nPURU HAA?\nFUUN PURU? U~RA~ \"0\"\n# note\n\nHAA?HAA? FUUN PURU~? U~RA~ \"1\"\nHAA?HAA? U~RA~ \"many\"\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 하아?; 후웅 푸루? 우~라~ \"0\"; ; ; 하아?하아? 후웅 푸루~? 우~라~ \"1\"; 하아?하아? 우~라~ \"many\"; 뿌릿"
+ },
+ {
+  "name": "else with 7",
+  "code": "쯔쯔 우라우라\n푸루 하아?\n후웅 푸루? 우~라~ \"0\"\n# note\n\n하아?하아? 후웅 푸루~? 우~라~ \"1\"\n하아?하아? 우~라~ \"many\"\n뿌릿",
+  "stdin": "7",
+  "output": "many",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 하아?\n후웅 푸루? 우~라~ \"0\"\n# note\n\n하아?하아? 후웅 푸루~? 우~라~ \"1\"\n하아?하아? 우~라~ \"many\"\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル ハァ?\nフゥン プル? ウ〜ラ〜 \"0\"\n# note\n\nハァ?ハァ? フゥン プル~? ウ〜ラ〜 \"1\"\nハァ?ハァ? ウ〜ラ〜 \"many\"\nプリッ",
+   "en": "TSUTSU URAURA\nPURU HAA?\nFUUN PURU? U~RA~ \"0\"\n# note\n\nHAA?HAA? FUUN PURU~? U~RA~ \"1\"\nHAA?HAA? U~RA~ \"many\"\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 하아?; 후웅 푸루? 우~라~ \"0\"; ; ; 하아?하아? 후웅 푸루~? 우~라~ \"1\"; 하아?하아? 우~라~ \"many\"; 뿌릿"
+ },
+ {
+  "name": "recursion and early return",
+  "code": "쯔쯔 우라우라\n푸루 하아?\n푸루루 !\n우라!\n야하 푸루루\n뿌릿 !!!\n먀아\n후웅 푸루? 하!\n푸루루 푸루 푸루루\n푸루 푸루~\n우라!\n하!\n뿌릿",
+  "stdin": "30",
+  "output": "265252859812191058636308480000000",
+  "exitCode": 3,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 하아?\n푸루루 !\n우라!\n야하 푸루루\n뿌릿 !!!\n먀아\n후웅 푸루? 하!\n푸루루 푸루 푸루루\n푸루 푸루~\n우라!\n하!\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル ハァ?\nプルル !\nウラ!\nヤハ プルル\nプリッ !!!\nミャア\nフゥン プル? ハ!\nプルル プル プルル\nプル プル~\nウラ!\nハ!\nプリッ",
+   "en": "TSUTSU URAURA\nPURU HAA?\nPURURU !\nURA!\nYAHA PURURU\nPURIT !!!\nMYAA\nFUUN PURU? HA!\nPURURU PURU PURURU\nPURU PURU~\nURA!\nHA!\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 하아?; 푸루루 !; 우라!; 야하 푸루루; 뿌릿 !!!; 먀아; 후웅 푸루? 하!; 푸루루 푸루 푸루루; 푸루 푸루~; 우라!; 하!; 뿌릿"
+ },
+ {
+  "name": "numbers of any size",
+  "code": "쯔쯔 우라우라\n푸루 하아?\n야하 푸루 푸루\n뿌릿",
+  "stdin": "-900719925474099312345",
+  "output": "811296384146067019340650106216001869399025",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 하아?\n야하 푸루 푸루\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル ハァ?\nヤハ プル プル\nプリッ",
+   "en": "TSUTSU URAURA\nPURU HAA?\nYAHA PURU PURU\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 하아?; 야하 푸루 푸루; 뿌릿"
+ },
+ {
+  "name": "input runs out",
+  "code": "쯔쯔 우라우라\n푸루 하아?\n푸루루 하아?\n야하 푸루!푸루루~\n뿌릿",
+  "stdin": "12x",
+  "output": "12",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 하아?\n푸루루 하아?\n야하 푸루!푸루루~\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル ハァ?\nプルル ハァ?\nヤハ プル!プルル~\nプリッ",
+   "en": "TSUTSU URAURA\nPURU HAA?\nPURURU HAA?\nYAHA PURU!PURURU~\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 하아?; 푸루루 하아?; 야하 푸루!푸루루~; 뿌릿"
+ },
+ {
+  "name": "emoji",
+  "code": "쯔쯔 우라우라\n푸루 !!!!!!!!!! !!!!!!!!!! !!!!!!!!!! !!!!!!!!!! !!!!!!!!!!!!!\n이~ 푸루\n이~ ~\n뿌릿",
+  "stdin": "",
+  "output": "🯐?",
+  "exitCode": 0,
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 !!!!!!!!!! !!!!!!!!!! !!!!!!!!!! !!!!!!!!!! !!!!!!!!!!!!!\n이~ 푸루\n이~ ~\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル !!!!!!!!!! !!!!!!!!!! !!!!!!!!!! !!!!!!!!!! !!!!!!!!!!!!!\nイ〜 プル\nイ〜 ~\nプリッ",
+   "en": "TSUTSU URAURA\nPURU !!!!!!!!!! !!!!!!!!!! !!!!!!!!!! !!!!!!!!!! !!!!!!!!!!!!!\nII~ PURU\nII~ ~\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 !!!!!!!!!! !!!!!!!!!! !!!!!!!!!! !!!!!!!!!! !!!!!!!!!!!!!; 이~ 푸루; 이~ ~; 뿌릿"
+ },
+ {
+  "name": "error: start",
+  "code": "야하 !\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "start",
+   "line": 1,
+   "message": "뿌루루루!!",
+   "hint": "첫 줄은 쯔쯔 우라우라 여야 합니다."
+  },
+  "convert": {
+   "ko": "야하 !\n뿌릿",
+   "ja": "ヤハ !\nプリッ",
+   "en": "YAHA !\nPURIT"
+  },
+  "oneLiner": "야하 !; 뿌릿"
+ },
+ {
+  "name": "error: end",
+  "code": "쯔쯔 우라우라\n야하 !",
+  "stdin": "",
+  "error": {
+   "reason": "end",
+   "line": 2,
+   "message": "뿌루루루!!",
+   "hint": "마지막 줄은 뿌릿 이어야 합니다."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n야하 !",
+   "ja": "ツツ ウラウラ\nヤハ !",
+   "en": "TSUTSU URAURA\nYAHA !"
+  },
+  "oneLiner": "쯔쯔 우라우라; 야하 !"
+ },
+ {
+  "name": "error: empty",
+  "code": "",
+  "stdin": "",
+  "error": {
+   "reason": "start",
+   "line": 1,
+   "message": "뿌루루루!!",
+   "hint": "첫 줄은 쯔쯔 우라우라 여야 합니다."
+  },
+  "convert": {
+   "ko": "",
+   "ja": "",
+   "en": ""
+  },
+  "oneLiner": ""
+ },
+ {
+  "name": "error: command (ko)",
+  "code": "쯔쯔 우라우라\n몰라 !!\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "command",
+   "line": 2,
+   "message": "뿌루루루!!",
+   "hint": "모르는 명령어입니다: 몰라"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n몰라 !!\n뿌릿",
+   "ja": "ツツ ウラウラ\n몰라 !!\nプリッ",
+   "en": "TSUTSU URAURA\n몰라 !!\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 몰라 !!; 뿌릿"
+ },
+ {
+  "name": "error: command (ja)",
+  "code": "ツツ ウラウラ\n몰라 !!\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "command",
+   "line": 2,
+   "message": "プルルル!!",
+   "hint": "知らない命令です: 몰라"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n몰라 !!\n뿌릿",
+   "ja": "ツツ ウラウラ\n몰라 !!\nプリッ",
+   "en": "TSUTSU URAURA\n몰라 !!\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; 몰라 !!; プリッ"
+ },
+ {
+  "name": "error: command (en)",
+  "code": "TSUTSU URAURA\n몰라 !!\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "command",
+   "line": 2,
+   "message": "PURURURU!!",
+   "hint": "Unknown command: 몰라"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n몰라 !!\n뿌릿",
+   "ja": "ツツ ウラウラ\n몰라 !!\nプリッ",
+   "en": "TSUTSU URAURA\n몰라 !!\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; 몰라 !!; PURIT"
+ },
+ {
+  "name": "error: symbol (ko)",
+  "code": "쯔쯔 우라우라\n야하 !a\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "symbol",
+   "line": 2,
+   "message": "뿌루루루!!",
+   "hint": "여기에 쓸 수 없는 글자입니다: a"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n야하 !a\n뿌릿",
+   "ja": "ツツ ウラウラ\nヤハ !a\nプリッ",
+   "en": "TSUTSU URAURA\nYAHA !a\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 야하 !a; 뿌릿"
+ },
+ {
+  "name": "error: symbol (ja)",
+  "code": "ツツ ウラウラ\nヤハ !a\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "symbol",
+   "line": 2,
+   "message": "プルルル!!",
+   "hint": "ここでは使えない文字です: a"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n야하 !a\n뿌릿",
+   "ja": "ツツ ウラウラ\nヤハ !a\nプリッ",
+   "en": "TSUTSU URAURA\nYAHA !a\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; ヤハ !a; プリッ"
+ },
+ {
+  "name": "error: symbol (en)",
+  "code": "TSUTSU URAURA\nYAHA !a\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "symbol",
+   "line": 2,
+   "message": "PURURURU!!",
+   "hint": "This character can't be used here: a"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n야하 !a\n뿌릿",
+   "ja": "ツツ ウラウラ\nヤハ !a\nプリッ",
+   "en": "TSUTSU URAURA\nYAHA !a\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; YAHA !a; PURIT"
+ },
+ {
+  "name": "error: digit (ko)",
+  "code": "쯔쯔 우라우라\n푸루 3\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "digit",
+   "line": 2,
+   "message": "뿌루루루!!",
+   "hint": "숫자 3 대신 ! 를 쓰세요. 3은 !!! 입니다."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 3\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル 3\nプリッ",
+   "en": "TSUTSU URAURA\nPURU 3\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 3; 뿌릿"
+ },
+ {
+  "name": "error: digit (ja)",
+  "code": "ツツ ウラウラ\nプル 3\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "digit",
+   "line": 2,
+   "message": "プルルル!!",
+   "hint": "数字 3 の代わりに ! を使ってください。3 は !!! です。"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 3\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル 3\nプリッ",
+   "en": "TSUTSU URAURA\nPURU 3\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; プル 3; プリッ"
+ },
+ {
+  "name": "error: digit (en)",
+  "code": "TSUTSU URAURA\nPURU 3\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "digit",
+   "line": 2,
+   "message": "PURURURU!!",
+   "hint": "Use ! instead of the digit 3. 3 is written !!!"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 3\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル 3\nプリッ",
+   "en": "TSUTSU URAURA\nPURU 3\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; PURU 3; PURIT"
+ },
+ {
+  "name": "error: bracket (ko)",
+  "code": "쯔쯔 우라우라\n야하 [!\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "bracket",
+   "line": 2,
+   "message": "뿌루루루!!",
+   "hint": "대괄호 [ ] 의 짝이 맞지 않거나 안이 비어 있습니다."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n야하 [!\n뿌릿",
+   "ja": "ツツ ウラウラ\nヤハ [!\nプリッ",
+   "en": "TSUTSU URAURA\nYAHA [!\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 야하 [!; 뿌릿"
+ },
+ {
+  "name": "error: bracket (ja)",
+  "code": "ツツ ウラウラ\nヤハ [!\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "bracket",
+   "line": 2,
+   "message": "プルルル!!",
+   "hint": "角括弧 [ ] の対応が合っていないか、中が空です。"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n야하 [!\n뿌릿",
+   "ja": "ツツ ウラウラ\nヤハ [!\nプリッ",
+   "en": "TSUTSU URAURA\nYAHA [!\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; ヤハ [!; プリッ"
+ },
+ {
+  "name": "error: bracket (en)",
+  "code": "TSUTSU URAURA\nYAHA [!\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "bracket",
+   "line": 2,
+   "message": "PURURURU!!",
+   "hint": "The brackets [ ] are unbalanced or empty."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n야하 [!\n뿌릿",
+   "ja": "ツツ ウラウラ\nヤハ [!\nプリッ",
+   "en": "TSUTSU URAURA\nYAHA [!\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; YAHA [!; PURIT"
+ },
+ {
+  "name": "error: question (ko)",
+  "code": "쯔쯔 우라우라\n후웅 푸루 뿌릿\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "question",
+   "line": 2,
+   "message": "뿌루루루!!",
+   "hint": "후웅 조건 뒤에 ? 가 없습니다. 예: 후웅 푸루? 뿌릿"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n후웅 푸루 뿌릿\n뿌릿",
+   "ja": "ツツ ウラウラ\n후웅 푸루 뿌릿\nプリッ",
+   "en": "TSUTSU URAURA\n후웅 푸루 뿌릿\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 후웅 푸루 뿌릿; 뿌릿"
+ },
+ {
+  "name": "error: question (ja)",
+  "code": "ツツ ウラウラ\n후웅 푸루 뿌릿\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "question",
+   "line": 2,
+   "message": "プルルル!!",
+   "hint": "フゥン の条件の後に ? がありません。例: フゥン プル? プリッ"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n후웅 푸루 뿌릿\n뿌릿",
+   "ja": "ツツ ウラウラ\n후웅 푸루 뿌릿\nプリッ",
+   "en": "TSUTSU URAURA\n후웅 푸루 뿌릿\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; 후웅 푸루 뿌릿; プリッ"
+ },
+ {
+  "name": "error: question (en)",
+  "code": "TSUTSU URAURA\n후웅 푸루 뿌릿\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "question",
+   "line": 2,
+   "message": "PURURURU!!",
+   "hint": "FUUN needs a ? after its condition, as in: FUUN PURU? PURIT"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n후웅 푸루 뿌릿\n뿌릿",
+   "ja": "ツツ ウラウラ\n후웅 푸루 뿌릿\nプリッ",
+   "en": "TSUTSU URAURA\n후웅 푸루 뿌릿\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; 후웅 푸루 뿌릿; PURIT"
+ },
+ {
+  "name": "error: then (ko)",
+  "code": "쯔쯔 우라우라\n후웅 푸루?\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "then",
+   "line": 2,
+   "message": "뿌루루루!!",
+   "hint": "? 뒤에 실행할 명령이 없습니다. 예: 후웅 푸루? 뿌릿"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n후웅 푸루?\n뿌릿",
+   "ja": "ツツ ウラウラ\nフゥン プル?\nプリッ",
+   "en": "TSUTSU URAURA\nFUUN PURU?\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 후웅 푸루?; 뿌릿"
+ },
+ {
+  "name": "error: then (ja)",
+  "code": "ツツ ウラウラ\nフゥン プル?\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "then",
+   "line": 2,
+   "message": "プルルル!!",
+   "hint": "? の後に実行する命令がありません。例: フゥン プル? プリッ"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n후웅 푸루?\n뿌릿",
+   "ja": "ツツ ウラウラ\nフゥン プル?\nプリッ",
+   "en": "TSUTSU URAURA\nFUUN PURU?\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; フゥン プル?; プリッ"
+ },
+ {
+  "name": "error: then (en)",
+  "code": "TSUTSU URAURA\nFUUN PURU?\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "then",
+   "line": 2,
+   "message": "PURURURU!!",
+   "hint": "There is no command after the ?. Example: FUUN PURU? PURIT"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n후웅 푸루?\n뿌릿",
+   "ja": "ツツ ウラウラ\nフゥン プル?\nプリッ",
+   "en": "TSUTSU URAURA\nFUUN PURU?\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; FUUN PURU?; PURIT"
+ },
+ {
+  "name": "error: target (ko)",
+  "code": "쯔쯔 우라우라\n우나\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "target",
+   "line": 2,
+   "message": "뿌루루루!!",
+   "hint": "우나 뒤에 이동할 줄 번호가 없습니다. 예: 우나 !!!"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n우나\n뿌릿",
+   "ja": "ツツ ウラウラ\nウナ\nプリッ",
+   "en": "TSUTSU URAURA\nUNA\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 우나; 뿌릿"
+ },
+ {
+  "name": "error: target (ja)",
+  "code": "ツツ ウラウラ\nウナ\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "target",
+   "line": 2,
+   "message": "プルルル!!",
+   "hint": "ウナ の後に移動先の行番号がありません。例: ウナ !!!"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n우나\n뿌릿",
+   "ja": "ツツ ウラウラ\nウナ\nプリッ",
+   "en": "TSUTSU URAURA\nUNA\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; ウナ; プリッ"
+ },
+ {
+  "name": "error: target (en)",
+  "code": "TSUTSU URAURA\nUNA\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "target",
+   "line": 2,
+   "message": "PURURURU!!",
+   "hint": "UNA needs a line number to jump to, as in: UNA !!!"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n우나\n뿌릿",
+   "ja": "ツツ ウラウラ\nウナ\nプリッ",
+   "en": "TSUTSU URAURA\nUNA\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; UNA; PURIT"
+ },
+ {
+  "name": "error: text (ko)",
+  "code": "쯔쯔 우라우라\n우~라~ 안녕\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "text",
+   "line": 2,
+   "message": "뿌루루루!!",
+   "hint": "출력할 말을 큰따옴표로 감싸 주세요. 예: 우~라~ \"안녕\""
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n우~라~ 안녕\n뿌릿",
+   "ja": "ツツ ウラウラ\nウ〜ラ〜 안녕\nプリッ",
+   "en": "TSUTSU URAURA\nU~RA~ 안녕\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 우~라~ 안녕; 뿌릿"
+ },
+ {
+  "name": "error: text (ja)",
+  "code": "ツツ ウラウラ\nウ〜ラ〜 안녕\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "text",
+   "line": 2,
+   "message": "プルルル!!",
+   "hint": "出力する文を二重引用符で囲んでください。例: ウ〜ラ〜 \"こんにちは\""
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n우~라~ 안녕\n뿌릿",
+   "ja": "ツツ ウラウラ\nウ〜ラ〜 안녕\nプリッ",
+   "en": "TSUTSU URAURA\nU~RA~ 안녕\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; ウ~ラ~ 안녕; プリッ"
+ },
+ {
+  "name": "error: text (en)",
+  "code": "TSUTSU URAURA\nU~RA~ 안녕\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "text",
+   "line": 2,
+   "message": "PURURURU!!",
+   "hint": "Put the text in double quotes, as in: U~RA~ \"Hello\""
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n우~라~ 안녕\n뿌릿",
+   "ja": "ツツ ウラウラ\nウ〜ラ〜 안녕\nプリッ",
+   "en": "TSUTSU URAURA\nU~RA~ 안녕\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; U~RA~ 안녕; PURIT"
+ },
+ {
+  "name": "error: while (ko)",
+  "code": "쯔쯔 우라우라\n푸루야 푸루\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "while",
+   "line": 2,
+   "message": "뿌루루루!!",
+   "hint": "푸루야 줄은 조건과 ? 로 끝나야 합니다. 예: 푸루야 푸루?"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루야 푸루\n뿌릿",
+   "ja": "ツツ ウラウラ\nプルヤ プル\nプリッ",
+   "en": "TSUTSU URAURA\nPURUYA PURU\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루야 푸루; 뿌릿"
+ },
+ {
+  "name": "error: while (ja)",
+  "code": "ツツ ウラウラ\nプルヤ プル\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "while",
+   "line": 2,
+   "message": "プルルル!!",
+   "hint": "プルヤ の行は条件と ? で終わる必要があります。例: プルヤ プル?"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루야 푸루\n뿌릿",
+   "ja": "ツツ ウラウラ\nプルヤ プル\nプリッ",
+   "en": "TSUTSU URAURA\nPURUYA PURU\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; プルヤ プル; プリッ"
+ },
+ {
+  "name": "error: while (en)",
+  "code": "TSUTSU URAURA\nPURUYA PURU\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "while",
+   "line": 2,
+   "message": "PURURURU!!",
+   "hint": "A PURUYA line must end with a condition and ?, as in: PURUYA PURU?"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루야 푸루\n뿌릿",
+   "ja": "ツツ ウラウラ\nプルヤ プル\nプリッ",
+   "en": "TSUTSU URAURA\nPURUYA PURU\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; PURUYA PURU; PURIT"
+ },
+ {
+  "name": "error: noLoop (ko)",
+  "code": "쯔쯔 우라우라\n우깃!!\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "no_loop",
+   "line": 2,
+   "message": "뿌루루루!!",
+   "hint": "우깃!! 은 푸루야 와 후운~ 사이에서만 쓸 수 있습니다."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n우깃!!\n뿌릿",
+   "ja": "ツツ ウラウラ\nウギッ!!\nプリッ",
+   "en": "TSUTSU URAURA\nUGI!!\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 우깃!!; 뿌릿"
+ },
+ {
+  "name": "error: noLoop (ja)",
+  "code": "ツツ ウラウラ\nウギッ!!\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "no_loop",
+   "line": 2,
+   "message": "プルルル!!",
+   "hint": "ウギッ!! は プルヤ と フーン〜 の間でだけ使えます。"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n우깃!!\n뿌릿",
+   "ja": "ツツ ウラウラ\nウギッ!!\nプリッ",
+   "en": "TSUTSU URAURA\nUGI!!\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; ウギッ!!; プリッ"
+ },
+ {
+  "name": "error: noLoop (en)",
+  "code": "TSUTSU URAURA\nUGI!!\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "no_loop",
+   "line": 2,
+   "message": "PURURURU!!",
+   "hint": "UGI!! only works between PURUYA and HUUN~."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n우깃!!\n뿌릿",
+   "ja": "ツツ ウラウラ\nウギッ!!\nプリッ",
+   "en": "TSUTSU URAURA\nUGI!!\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; UGI!!; PURIT"
+ },
+ {
+  "name": "error: noOpen (ko)",
+  "code": "쯔쯔 우라우라\n야하 !\n후운~\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "no_open",
+   "line": 3,
+   "message": "뿌루루루!!",
+   "hint": "후운~ 와 짝이 되는 시작 줄이 없습니다. 푸루야 는 후운~ 으로, 먀아 는 하! 로 닫습니다."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n야하 !\n후운~\n뿌릿",
+   "ja": "ツツ ウラウラ\nヤハ !\nフーン〜\nプリッ",
+   "en": "TSUTSU URAURA\nYAHA !\nHUUN~\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 야하 !; 후운~; 뿌릿"
+ },
+ {
+  "name": "error: noOpen (ja)",
+  "code": "ツツ ウラウラ\nヤハ !\nフーン〜\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "no_open",
+   "line": 3,
+   "message": "プルルル!!",
+   "hint": "フーン〜 に対応する始まりの行がありません。プルヤ は フーン〜 で、ミャア は ハ! で閉じます。"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n야하 !\n후운~\n뿌릿",
+   "ja": "ツツ ウラウラ\nヤハ !\nフーン〜\nプリッ",
+   "en": "TSUTSU URAURA\nYAHA !\nHUUN~\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; ヤハ !; フーン~; プリッ"
+ },
+ {
+  "name": "error: noOpen (en)",
+  "code": "TSUTSU URAURA\nYAHA !\nHUUN~\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "no_open",
+   "line": 3,
+   "message": "PURURURU!!",
+   "hint": "Nothing above is closed by this HUUN~. HUUN~ closes PURUYA, and HA! closes MYAA."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n야하 !\n후운~\n뿌릿",
+   "ja": "ツツ ウラウラ\nヤハ !\nフーン〜\nプリッ",
+   "en": "TSUTSU URAURA\nYAHA !\nHUUN~\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; YAHA !; HUUN~; PURIT"
+ },
+ {
+  "name": "error: unclosed (ko)",
+  "code": "쯔쯔 우라우라\n먀아아\n야하 !\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "unclosed",
+   "line": 2,
+   "message": "뿌루루루!!",
+   "hint": "먀아아 가 닫히지 않았습니다. 푸루야 는 후운~ 으로, 먀아 는 하! 로 닫습니다."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n먀아아\n야하 !\n뿌릿",
+   "ja": "ツツ ウラウラ\nミャアア\nヤハ !\nプリッ",
+   "en": "TSUTSU URAURA\nMYAAA\nYAHA !\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 먀아아; 야하 !; 뿌릿"
+ },
+ {
+  "name": "error: unclosed (ja)",
+  "code": "ツツ ウラウラ\nミャアア\nヤハ !\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "unclosed",
+   "line": 2,
+   "message": "プルルル!!",
+   "hint": "ミャアア が閉じられていません。プルヤ は フーン〜 で、ミャア は ハ! で閉じます。"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n먀아아\n야하 !\n뿌릿",
+   "ja": "ツツ ウラウラ\nミャアア\nヤハ !\nプリッ",
+   "en": "TSUTSU URAURA\nMYAAA\nYAHA !\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; ミャアア; ヤハ !; プリッ"
+ },
+ {
+  "name": "error: unclosed (en)",
+  "code": "TSUTSU URAURA\nMYAAA\nYAHA !\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "unclosed",
+   "line": 2,
+   "message": "PURURURU!!",
+   "hint": "MYAAA is never closed. HUUN~ closes PURUYA, and HA! closes MYAA."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n먀아아\n야하 !\n뿌릿",
+   "ja": "ツツ ウラウラ\nミャアア\nヤハ !\nプリッ",
+   "en": "TSUTSU URAURA\nMYAAA\nYAHA !\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; MYAAA; YAHA !; PURIT"
+ },
+ {
+  "name": "error: noIf (ko)",
+  "code": "쯔쯔 우라우라\n하아?하아? 야하 !\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "no_if",
+   "line": 2,
+   "message": "뿌루루루!!",
+   "hint": "하아?하아? 는 후웅 줄 바로 다음에 와야 합니다."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n하아?하아? 야하 !\n뿌릿",
+   "ja": "ツツ ウラウラ\nハァ?ハァ? ヤハ !\nプリッ",
+   "en": "TSUTSU URAURA\nHAA?HAA? YAHA !\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 하아?하아? 야하 !; 뿌릿"
+ },
+ {
+  "name": "error: noIf (ja)",
+  "code": "ツツ ウラウラ\nハァ?ハァ? ヤハ !\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "no_if",
+   "line": 2,
+   "message": "プルルル!!",
+   "hint": "ハァ?ハァ? は フゥン の行のすぐ次に書いてください。"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n하아?하아? 야하 !\n뿌릿",
+   "ja": "ツツ ウラウラ\nハァ?ハァ? ヤハ !\nプリッ",
+   "en": "TSUTSU URAURA\nHAA?HAA? YAHA !\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; ハァ?ハァ? ヤハ !; プリッ"
+ },
+ {
+  "name": "error: noIf (en)",
+  "code": "TSUTSU URAURA\nHAA?HAA? YAHA !\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "no_if",
+   "line": 2,
+   "message": "PURURURU!!",
+   "hint": "HAA?HAA? must come right after a FUUN line."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n하아?하아? 야하 !\n뿌릿",
+   "ja": "ツツ ウラウラ\nハァ?ハァ? ヤハ !\nプリッ",
+   "en": "TSUTSU URAURA\nHAA?HAA? YAHA !\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; HAA?HAA? YAHA !; PURIT"
+ },
+ {
+  "name": "error: inline (ko)",
+  "code": "쯔쯔 우라우라\n후웅 푸루? 먀아\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "inline",
+   "line": 2,
+   "message": "뿌루루루!!",
+   "hint": "먀아 는 한 줄에 따로 써야 합니다."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n후웅 푸루? 먀아\n뿌릿",
+   "ja": "ツツ ウラウラ\nフゥン プル? ミャア\nプリッ",
+   "en": "TSUTSU URAURA\nFUUN PURU? MYAA\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 후웅 푸루? 먀아; 뿌릿"
+ },
+ {
+  "name": "error: inline (ja)",
+  "code": "ツツ ウラウラ\nフゥン プル? ミャア\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "inline",
+   "line": 2,
+   "message": "プルルル!!",
+   "hint": "ミャア は単独の行に書いてください。"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n후웅 푸루? 먀아\n뿌릿",
+   "ja": "ツツ ウラウラ\nフゥン プル? ミャア\nプリッ",
+   "en": "TSUTSU URAURA\nFUUN PURU? MYAA\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; フゥン プル? ミャア; プリッ"
+ },
+ {
+  "name": "error: inline (en)",
+  "code": "TSUTSU URAURA\nFUUN PURU? MYAA\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "inline",
+   "line": 2,
+   "message": "PURURURU!!",
+   "hint": "MYAA needs a line of its own."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n후웅 푸루? 먀아\n뿌릿",
+   "ja": "ツツ ウラウラ\nフゥン プル? ミャア\nプリッ",
+   "en": "TSUTSU URAURA\nFUUN PURU? MYAA\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; FUUN PURU? MYAA; PURIT"
+ },
+ {
+  "name": "error: nested (ko)",
+  "code": "쯔쯔 우라우라\n푸루야 !?\n먀아\n하!\n후운~\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "nested",
+   "line": 3,
+   "message": "뿌루루루!!",
+   "hint": "함수(먀아)는 다른 함수나 반복문 안에 만들 수 없습니다."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루야 !?\n먀아\n하!\n후운~\n뿌릿",
+   "ja": "ツツ ウラウラ\nプルヤ !?\nミャア\nハ!\nフーン〜\nプリッ",
+   "en": "TSUTSU URAURA\nPURUYA !?\nMYAA\nHA!\nHUUN~\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루야 !?; 먀아; 하!; 후운~; 뿌릿"
+ },
+ {
+  "name": "error: nested (ja)",
+  "code": "ツツ ウラウラ\nプルヤ !?\nミャア\nハ!\nフーン〜\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "nested",
+   "line": 3,
+   "message": "プルルル!!",
+   "hint": "関数(ミャア)は、他の関数や繰り返しの中には作れません。"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루야 !?\n먀아\n하!\n후운~\n뿌릿",
+   "ja": "ツツ ウラウラ\nプルヤ !?\nミャア\nハ!\nフーン〜\nプリッ",
+   "en": "TSUTSU URAURA\nPURUYA !?\nMYAA\nHA!\nHUUN~\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; プルヤ !?; ミャア; ハ!; フーン~; プリッ"
+ },
+ {
+  "name": "error: nested (en)",
+  "code": "TSUTSU URAURA\nPURUYA !?\nMYAA\nHA!\nHUUN~\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "nested",
+   "line": 3,
+   "message": "PURURURU!!",
+   "hint": "A function (MYAA) cannot be defined inside a loop or another function."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루야 !?\n먀아\n하!\n후운~\n뿌릿",
+   "ja": "ツツ ウラウラ\nプルヤ !?\nミャア\nハ!\nフーン〜\nプリッ",
+   "en": "TSUTSU URAURA\nPURUYA !?\nMYAA\nHA!\nHUUN~\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; PURUYA !?; MYAA; HA!; HUUN~; PURIT"
+ },
+ {
+  "name": "error: defined (ko)",
+  "code": "쯔쯔 우라우라\n먀아\n하!\n먀아\n하!\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "defined",
+   "line": 4,
+   "message": "뿌루루루!!",
+   "hint": "먀아 함수가 이미 있습니다. 아 개수를 다르게 해 주세요."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n먀아\n하!\n먀아\n하!\n뿌릿",
+   "ja": "ツツ ウラウラ\nミャア\nハ!\nミャア\nハ!\nプリッ",
+   "en": "TSUTSU URAURA\nMYAA\nHA!\nMYAA\nHA!\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 먀아; 하!; 먀아; 하!; 뿌릿"
+ },
+ {
+  "name": "error: defined (ja)",
+  "code": "ツツ ウラウラ\nミャア\nハ!\nミャア\nハ!\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "defined",
+   "line": 4,
+   "message": "プルルル!!",
+   "hint": "関数 ミャア はすでにあります。ア の数を変えてください。"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n먀아\n하!\n먀아\n하!\n뿌릿",
+   "ja": "ツツ ウラウラ\nミャア\nハ!\nミャア\nハ!\nプリッ",
+   "en": "TSUTSU URAURA\nMYAA\nHA!\nMYAA\nHA!\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; ミャア; ハ!; ミャア; ハ!; プリッ"
+ },
+ {
+  "name": "error: defined (en)",
+  "code": "TSUTSU URAURA\nMYAA\nHA!\nMYAA\nHA!\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "defined",
+   "line": 4,
+   "message": "PURURURU!!",
+   "hint": "Function MYAA already exists. Use a different number of As."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n먀아\n하!\n먀아\n하!\n뿌릿",
+   "ja": "ツツ ウラウラ\nミャア\nハ!\nミャア\nハ!\nプリッ",
+   "en": "TSUTSU URAURA\nMYAA\nHA!\nMYAA\nHA!\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; MYAA; HA!; MYAA; HA!; PURIT"
+ },
+ {
+  "name": "error: noFunc (ko)",
+  "code": "쯔쯔 우라우라\n우라우라!\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "no_func",
+   "line": 2,
+   "message": "뿌루루루!!",
+   "hint": "우라우라! 로 부를 함수가 없습니다. 우라! 는 먀아, 우라우라! 는 먀아아 를 부릅니다."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n우라우라!\n뿌릿",
+   "ja": "ツツ ウラウラ\nウラウラ!\nプリッ",
+   "en": "TSUTSU URAURA\nURAURA!\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 우라우라!; 뿌릿"
+ },
+ {
+  "name": "error: noFunc (ja)",
+  "code": "ツツ ウラウラ\nウラウラ!\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "no_func",
+   "line": 2,
+   "message": "プルルル!!",
+   "hint": "ウラウラ! で呼ぶ関数がありません。ウラ! は ミャア、ウラウラ! は ミャアア を呼びます。"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n우라우라!\n뿌릿",
+   "ja": "ツツ ウラウラ\nウラウラ!\nプリッ",
+   "en": "TSUTSU URAURA\nURAURA!\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; ウラウラ!; プリッ"
+ },
+ {
+  "name": "error: noFunc (en)",
+  "code": "TSUTSU URAURA\nURAURA!\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "no_func",
+   "line": 2,
+   "message": "PURURURU!!",
+   "hint": "There is no function for URAURA! to call. URA! calls MYAA, and URAURA! calls MYAAA."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n우라우라!\n뿌릿",
+   "ja": "ツツ ウラウラ\nウラウラ!\nプリッ",
+   "en": "TSUTSU URAURA\nURAURA!\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; URAURA!; PURIT"
+ },
+ {
+  "name": "error: loop (ko)",
+  "code": "쯔쯔 우라우라\n야하 !\n우나 !!\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "loop",
+   "line": 2,
+   "message": "뿌루루루루루루루루루루루루루!!",
+   "hint": "100,000스텝을 넘겨서 멈췄습니다. 끝나지 않는 반복이 있는지 확인하세요."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n야하 !\n우나 !!\n뿌릿",
+   "ja": "ツツ ウラウラ\nヤハ !\nウナ !!\nプリッ",
+   "en": "TSUTSU URAURA\nYAHA !\nUNA !!\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 야하 !; 우나 !!; 뿌릿"
+ },
+ {
+  "name": "error: loop (ja)",
+  "code": "ツツ ウラウラ\nヤハ !\nウナ !!\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "loop",
+   "line": 2,
+   "message": "プルルルルルルルルルルルルル!!",
+   "hint": "100,000 ステップを超えたので止めました。終わらない繰り返しがないか確認してください。"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n야하 !\n우나 !!\n뿌릿",
+   "ja": "ツツ ウラウラ\nヤハ !\nウナ !!\nプリッ",
+   "en": "TSUTSU URAURA\nYAHA !\nUNA !!\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; ヤハ !; ウナ !!; プリッ"
+ },
+ {
+  "name": "error: loop (en)",
+  "code": "TSUTSU URAURA\nYAHA !\nUNA !!\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "loop",
+   "line": 2,
+   "message": "PURURURURURURURURURURURURU!!",
+   "hint": "Stopped after 100,000 steps. Check for a loop that never ends."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n야하 !\n우나 !!\n뿌릿",
+   "ja": "ツツ ウラウラ\nヤハ !\nウナ !!\nプリッ",
+   "en": "TSUTSU URAURA\nYAHA !\nUNA !!\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; YAHA !; UNA !!; PURIT"
+ },
+ {
+  "name": "error: overflow (ko)",
+  "code": "쯔쯔 우라우라\n푸루 !!\n푸루 푸루 푸루\n우나 !!!\n뿌릿",
+  "stdin": "",
+  "error": {
+   "reason": "overflow",
+   "line": 3,
+   "message": "뿌루루루!!",
+   "hint": "숫자가 너무 커져서 멈췄습니다."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 !!\n푸루 푸루 푸루\n우나 !!!\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル !!\nプル プル プル\nウナ !!!\nプリッ",
+   "en": "TSUTSU URAURA\nPURU !!\nPURU PURU PURU\nUNA !!!\nPURIT"
+  },
+  "oneLiner": "쯔쯔 우라우라; 푸루 !!; 푸루 푸루 푸루; 우나 !!!; 뿌릿"
+ },
+ {
+  "name": "error: overflow (ja)",
+  "code": "ツツ ウラウラ\nプル !!\nプル プル プル\nウナ !!!\nプリッ",
+  "stdin": "",
+  "error": {
+   "reason": "overflow",
+   "line": 3,
+   "message": "プルルル!!",
+   "hint": "数が大きくなりすぎたので止めました。"
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 !!\n푸루 푸루 푸루\n우나 !!!\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル !!\nプル プル プル\nウナ !!!\nプリッ",
+   "en": "TSUTSU URAURA\nPURU !!\nPURU PURU PURU\nUNA !!!\nPURIT"
+  },
+  "oneLiner": "ツツ ウラウラ; プル !!; プル プル プル; ウナ !!!; プリッ"
+ },
+ {
+  "name": "error: overflow (en)",
+  "code": "TSUTSU URAURA\nPURU !!\nPURU PURU PURU\nUNA !!!\nPURIT",
+  "stdin": "",
+  "error": {
+   "reason": "overflow",
+   "line": 3,
+   "message": "PURURURU!!",
+   "hint": "Stopped because a number grew too large."
+  },
+  "convert": {
+   "ko": "쯔쯔 우라우라\n푸루 !!\n푸루 푸루 푸루\n우나 !!!\n뿌릿",
+   "ja": "ツツ ウラウラ\nプル !!\nプル プル プル\nウナ !!!\nプリッ",
+   "en": "TSUTSU URAURA\nPURU !!\nPURU PURU PURU\nUNA !!!\nPURIT"
+  },
+  "oneLiner": "TSUTSU URAURA; PURU !!; PURU PURU PURU; UNA !!!; PURIT"
+ }
+]

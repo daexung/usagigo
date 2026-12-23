@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "usagigo"
+description = "쯔쯔 우라우라! UsagiGo (우사기고 · ウサギ語) — Chiikawa Usagi-inspired trilingual esoteric programming language (KR / JP / EN)"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+dynamic = ["version"]
+
+[project.scripts]
+usagi = "usagigo.cli:main"
+usagigo = "usagigo.cli:main"
+
+[tool.setuptools]
+packages = ["usagigo"]
+
+[tool.setuptools.dynamic]
+version = { attr = "usagigo.__version__" }

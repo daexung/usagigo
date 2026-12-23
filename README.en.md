@@ -8,8 +8,8 @@
 
 [![Web Playground](https://img.shields.io/badge/Playground-Live-F59E0B?style=flat-square)](https://daexung.github.io/usagigo/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B.svg?style=flat-square)](LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
-[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-F59E0B?style=flat-square)](package.json)
+[![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-F59E0B?style=flat-square)](pyproject.toml)
 [![Dialects](https://img.shields.io/badge/Dialects-EN%20%7C%20KR%20%7C%20JP-F472B6?style=flat-square)](#kr--jp--en-support-polyglot-chaos)
 [![Turing Complete](https://img.shields.io/badge/Turing-Complete-6366F1?style=flat-square)](SPEC.md)
 
@@ -131,18 +131,18 @@ UNA !!!              # English jump (line 3)
 
 Try it instantly in your browser via the [Web Playground](https://daexung.github.io/usagigo/) with zero setup.
 
-### CLI Installation (Node.js 18+)
+### CLI Installation (Python 3.8+)
 
 ```bash
-npm install -g github:daexung/usagigo
+pip install git+https://github.com/daexung/usagigo.git
 ```
 
-Or clone the repository locally:
+Or clone the repository locally. `python -m usagigo` also runs it without installing.
 
 ```bash
 git clone https://github.com/daexung/usagigo.git
 cd usagigo
-npm link
+pip install -e .
 ```
 
 ### Usage
@@ -169,6 +169,14 @@ usagi oneline examples/countdown.usagi > one.usagi
 
 # Start interactive REPL
 usagi repl --lang en
+```
+
+You can also use it from Python code.
+
+```python
+from usagigo import run_usagi
+
+print(run_usagi("TSUTSU URAURA; YAHA !! !!!; PURIT").output)  # 6
 ```
 
 ---
@@ -257,15 +265,22 @@ The lines that open and close a loop or function hold nothing else. Indentation 
 
 | Language | Status | Path |
 | :--- | :---: | :--- |
-| **JavaScript (Node.js + CLI + REPL)** | Official | [`src/index.js`](src/index.js), [`bin/usagi.js`](bin/usagi.js) |
+| **Python (main)** | Official | [`usagigo/`](usagigo) |
+| **JavaScript (for the Playground)** | Official | [`src/index.js`](src/index.js), [`bin/usagi.js`](bin/usagi.js) |
 | **Web Playground (Browser)** | Official | [`web/index.html`](web/index.html) |
-| **Python** | Welcome | PRs welcome! |
 | **Rust / Go / C / C++** | Welcome | PRs welcome! |
 | **VS Code Syntax Highlighting** | Welcome | PRs welcome! |
 
 See [`SPEC.md`](SPEC.md) for the full specification. Ports to other languages, bug reports, and Stars are all welcome!
 
-The Playground loads the same `src/index.js` as the CLI. To run it from a clone, use the command below and open `http://localhost:8080`.
+Browsers can't run Python directly, so the Playground uses the JavaScript version (`src/index.js`). Both versions must pass the same tests in `test/cases.json`, so please change them together.
+
+```bash
+python -m unittest discover test/python
+npm test
+```
+
+To run the Playground from a clone, use the command below and open `http://localhost:8080`. (Needs Node.js 18+)
 
 ```bash
 npm run web
