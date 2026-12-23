@@ -32,7 +32,7 @@ test('output printed before an error is kept', () => {
 
 test('a program piped through stdin reports errors without a stack trace', () => {
   const res = usagi([], '안녕\n');
-  assert.equal(res.stderr, '뿌루루루!! (Line 1)\n');
+  assert.equal(res.stderr, '뿌루루루!! (Line 1)\n첫 줄은 쯔쯔 우라우라 여야 합니다.\n');
   assert.equal(res.status, 1);
 });
 

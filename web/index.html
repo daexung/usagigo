@@ -620,7 +620,7 @@
       errorLine = err.line || null;
       renderGutter();
       outputBox.classList.add('is-error');
-      const lineTag = err.line ? `\n\n[Line ${err.line}]` : '';
+      const lineTag = [err.line ? `\n\n[Line ${err.line}]` : '', err.hint ? `\n${err.hint}` : ''].join('');
       const partial = err.partialOutput ? `${err.partialOutput}\n\n` : '';
       outputBox.textContent = partial + err.message + lineTag;
       outputBox.scrollTop = outputBox.scrollHeight;

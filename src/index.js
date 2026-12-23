@@ -56,16 +56,73 @@ export const DIALECTS = {
 };
 
 export class UsagiError extends Error {
-  constructor(message, { kind = 'syntax', line = null, dialect = 'ko' } = {}) {
+  constructor(message, { kind = 'syntax', line = null, dialect = 'ko', reason = null, hint = '' } = {}) {
     super(message);
     this.name = 'UsagiError';
     this.kind = kind; // 'syntax' | 'loop' | 'overflow'
     this.line = line; // 1-based line number
     this.dialect = dialect;
+    this.reason = reason; // key of HINTS
+    this.hint = hint; // plain explanation in the program's language
   }
 }
 
+// What went wrong, in plain words. `x` is the offending text or number.
+const HINTS = {
+  ko: {
+    start: () => '첫 줄은 쯔쯔 우라우라 여야 합니다.',
+    end: () => '마지막 줄은 뿌릿 이어야 합니다.',
+    command: x => `모르는 명령어입니다: ${x}`,
+    symbol: x => `여기에 쓸 수 없는 글자입니다: ${x}`,
+    digit: x => `숫자 ${x} 대신 ! 를 쓰세요. 3은 !!! 입니다.`,
+    bracket: () => '대괄호 [ ] 의 짝이 맞지 않거나 안이 비어 있습니다.',
+    question: () => '후웅 조건 뒤에 ? 가 없습니다. 예: 후웅 하? 뿌릿',
+    then: () => '? 뒤에 실행할 명령이 없습니다. 예: 후웅 하? 뿌릿',
+    target: () => '우나 뒤에 이동할 줄 번호가 없습니다. 예: 우나 !!!',
+    loop: x => `${x}스텝을 넘겨서 멈췄습니다. 끝나지 않는 반복이 있는지 확인하세요.`,
+    overflow: () => '숫자가 너무 커져서 멈췄습니다.'
+  },
+  ja: {
+    start: () => '最初の行は ツツ ウラウラ にしてください。',
+    end: () => '最後の行は プリッ にしてください。',
+    command: x => `知らない命令です: ${x}`,
+    symbol: x => `ここでは使えない文字です: ${x}`,
+    digit: x => `数字 ${x} の代わりに ! を使ってください。3 は !!! です。`,
+    bracket: () => '角括弧 [ ] の対応が合っていないか、中が空です。',
+    question: () => 'フゥン の条件の後に ? がありません。例: フゥン ハ? プリッ',
+    then: () => '? の後に実行する命令がありません。例: フゥン ハ? プリッ',
+    target: () => 'ウナ の後に移動先の行番号がありません。例: ウナ !!!',
+    loop: x => `${x} ステップを超えたので止めました。終わらない繰り返しがないか確認してください。`,
+    overflow: () => '数が大きくなりすぎたので止めました。'
+  },
+  en: {
+    start: () => 'The first line must be TSUTSU URAURA.',
+    end: () => 'The last line must be PURIT.',
+    command: x => `Unknown command: ${x}`,
+    symbol: x => `This character can't be used here: ${x}`,
+    digit: x => `Use ! instead of the digit ${x}. 3 is written !!!`,
+    bracket: () => 'The brackets [ ] are unbalanced or empty.',
+    question: () => 'FUUN needs a ? after its condition, as in: FUUN HA? PURIT',
+    then: () => 'There is no command after the ?. Example: FUUN HA? PURIT',
+    target: () => 'UNA needs a line number to jump to, as in: UNA !!!',
+    loop: x => `Stopped after ${x} steps. Check for a loop that never ends.`,
+    overflow: () => 'Stopped because a number grew too large.'
+  }
+};
+
+function usagiError(reason, { dialect = 'ko', line = null } = {}, detail = '') {
+  const kind = reason === 'loop' || reason === 'overflow' ? reason : 'syntax';
+  const message = kind === 'loop' ? DIALECTS[dialect].loopErr : DIALECTS[dialect].syntaxErr;
+  return new UsagiError(message, { kind, line, dialect, reason, hint: HINTS[dialect][reason](detail) });
+}
+
 export function detectDialect(source) {
+  // The opening line decides; otherwise look for keywords outside comments
+  const statements = splitStatements(source);
+  const first = statements.find(Boolean) ?? '';
+  if (isStartLine(first)) return /^쯔/.test(first) ? 'ko' : /^ツ/.test(first) ? 'ja' : 'en';
+  source = statements.join('\n');
+
   if (/ツツ|プリッ|ヤハ|ウナ|フゥン|プル/.test(source)) return 'ja';
   if (/\b(TSUTSU|PURIT|YAHA|UNA|FUUN|PURU)\b/i.test(source)) return 'en';
   return 'ko';
@@ -166,9 +223,7 @@ export function evalExpr(expr, vars, { dialect = 'ko', line = null } = {}) {
       current += ch;
     } else if (ch === ']') {
       depth--;
-      if (depth < 0) {
-        throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
-      }
+      if (depth < 0) throw usagiError('bracket', { dialect, line });
       current += ch;
     } else if (/\s/.test(ch) && depth === 0) {
       if (current) {
@@ -179,9 +234,7 @@ export function evalExpr(expr, vars, { dialect = 'ko', line = null } = {}) {
       current += ch;
     }
   }
-  if (depth !== 0) {
-    throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
-  }
+  if (depth !== 0) throw usagiError('bracket', { dialect, line });
   if (current) factors.push(current);
 
   let product = 1n;
@@ -219,16 +272,19 @@ export function evalExpr(expr, vars, { dialect = 'ko', line = null } = {}) {
           j++;
         }
         const inner = factor.slice(i + 1, j - 1);
+        if (!inner.trim()) throw usagiError('bracket', { dialect, line });
         const idx = evalExpr(inner, vars, { dialect, line });
         sum += readCell(vars, idx);
         i = j;
       } else {
-        throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
+        const number = factor.slice(i).match(/^\d+/);
+        if (number) throw usagiError('digit', { dialect, line }, number[0]);
+        throw usagiError('symbol', { dialect, line }, String.fromCodePoint(factor.codePointAt(i)));
       }
     }
     product *= sum;
     if (product > MAX_MAGNITUDE || product < -MAX_MAGNITUDE) {
-      throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'overflow', line, dialect });
+      throw usagiError('overflow', { dialect, line });
     }
   }
   return product;
@@ -294,9 +350,7 @@ export function parseStatement(stmt, { dialect = 'ko', line = null } = {}) {
   if (ifMatch) {
     const condExpr = ifMatch[2].trim();
     const thenRaw = ifMatch[3].trim();
-    if (!thenRaw) {
-      throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
-    }
+    if (!thenRaw) throw usagiError('then', { dialect, line });
     const thenNode = parseStatement(thenRaw, { dialect, line });
     return { type: 'if', condExpr, thenNode };
   }
@@ -305,9 +359,7 @@ export function parseStatement(stmt, { dialect = 'ko', line = null } = {}) {
   const gotoMatch = s.match(/^(우나|ウナ|UNA)(?=$|[\s!~하ハ\[])([\s\S]*)$/i);
   if (gotoMatch) {
     const targetExpr = gotoMatch[2].trim();
-    if (!targetExpr) {
-      throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
-    }
+    if (!targetExpr) throw usagiError('target', { dialect, line });
     return { type: 'goto', targetExpr };
   }
 
@@ -341,7 +393,13 @@ export function parseStatement(stmt, { dialect = 'ko', line = null } = {}) {
     };
   }
 
-  throw new UsagiError(DIALECTS[dialect].syntaxErr, { kind: 'syntax', line, dialect });
+  const where = { dialect, line };
+  if (/^(?:후웅|フゥン|FUUN)(?=$|[\s!~하ハ\[])/i.test(s)) throw usagiError('question', where);
+  if (/^(?:푸루|プル|PURU)\[/i.test(s)) throw usagiError('bracket', where);
+  // A known command with something odd attached, such as 푸루3
+  const attached = s.match(/^(?:푸루+|プル+|PU(?:RU)+|야하|ヤハ|YAHA|우나|ウナ|UNA|뿌릿|プリッ|PURIT)(\d+)/i);
+  if (attached) throw usagiError('digit', where, attached[1]);
+  throw usagiError('command', where, s.split(/\s/)[0]);
 }
 
 function parseInputs(stdin) {
@@ -414,50 +472,20 @@ export class UsagiVM {
     let lastIdx = this.lines.length - 1;
     while (lastIdx >= 0 && this.lines[lastIdx].length === 0) lastIdx--;
 
-    if (firstIdx === -1 || firstIdx === lastIdx) {
-      throw new UsagiError(DIALECTS[this.dialect].syntaxErr, {
-        kind: 'syntax',
-        line: 1,
-        dialect: this.dialect
-      });
-    }
-    if (!isStartLine(this.lines[firstIdx])) {
-      throw new UsagiError(DIALECTS[this.dialect].syntaxErr, {
-        kind: 'syntax',
-        line: firstIdx + 1,
-        dialect: this.dialect
-      });
-    }
-    if (!isEndFooter(this.lines[lastIdx])) {
-      throw new UsagiError(DIALECTS[this.dialect].syntaxErr, {
-        kind: 'syntax',
-        line: lastIdx + 1,
-        dialect: this.dialect
-      });
-    }
+    const at = i => ({ dialect: this.dialect, line: i + 1 });
+    if (firstIdx === -1) throw usagiError('start', at(0));
+    if (!isStartLine(this.lines[firstIdx])) throw usagiError('start', at(firstIdx));
+    if (!isEndFooter(this.lines[lastIdx])) throw usagiError('end', at(lastIdx));
 
     // Pre-parse all statements between header and footer so syntax errors are caught upfront with exact line!
     this.ast = new Array(this.lines.length).fill(null);
     this.ast[firstIdx] = { type: 'start' };
     this.ast[lastIdx] = { type: 'halt', expr: '' };
 
+    // Expressions are checked against empty memory, which also catches bad tokens on branches that never run
     for (let i = 0; i < this.lines.length; i++) {
       if (i === firstIdx || i === lastIdx) continue;
-      if (!this.lines[i]) {
-        this.ast[i] = { type: 'noop' };
-      } else if (i < firstIdx || i > lastIdx) {
-        throw new UsagiError(DIALECTS[this.dialect].syntaxErr, {
-          kind: 'syntax',
-          line: i + 1,
-          dialect: this.dialect
-        });
-      } else {
-        this.ast[i] = parseStatement(this.lines[i], { dialect: this.dialect, line: i + 1 });
-      }
-    }
-
-    // Validate expressions statically via dry-check on dummy empty vars (catches invalid tokens even on unreached branches!)
-    for (let i = firstIdx + 1; i < lastIdx; i++) {
+      this.ast[i] = parseStatement(this.lines[i], at(i));
       this._validateNodeExprs(this.ast[i], i + 1);
     }
 
@@ -507,11 +535,7 @@ export class UsagiVM {
 
     this.steps++;
     if (this.steps > this.maxSteps) {
-      throw new UsagiError(DIALECTS[this.dialect].loopErr, {
-        kind: 'loop',
-        line: this.pc + 1,
-        dialect: this.dialect
-      });
+      throw usagiError('loop', { dialect: this.dialect, line: this.pc + 1 }, this.maxSteps.toLocaleString('en-US'));
     }
 
     const executedLine = this.pc + 1;

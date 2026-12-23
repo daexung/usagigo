@@ -27,9 +27,9 @@
 
 ---
 
-## Start in three lines
+## Quick example
 
-Open with `TSUTSU URAURA`, say your piece, close with `PURIT`. This one prints `6`.
+The first line is `TSUTSU URAURA` and the last line is `PURIT`. This prints `6`.
 
 ```text
 TSUTSU URAURA
@@ -39,9 +39,9 @@ PURIT
 
 <a href="https://daexung.github.io/usagigo/"><img src="assets/playground.png" alt="The UsagiGo Playground showing code, output and variable memory side by side" width="760" /></a>
 
-### One rule: joined adds, spaced multiplies
+### Addition and multiplication
 
-`!` is +1, `~` is -1 and `HA` is variable 1. With HA = 5:
+`!` is +1 and `~` is -1. Terms written together are added; terms separated by a space are multiplied. With `HA` (variable 1) set to 5:
 
 | Code | Calculation | Result |
 | :--- | :--- | :--- |
@@ -50,7 +50,7 @@ PURIT
 | `HA~` | 5 - 1 | 4 |
 | `HA ~` | 5 × (-1) | -5 |
 
-A single space changes the meaning, so watch out.
+Note that `HA~` and `HA ~` give different results.
 
 ---
 
@@ -196,6 +196,14 @@ Every program starts with **`TSUTSU URAURA`** and ends with **`PURIT`**. (Extens
 | **Comments / 1-line** | `#`, `//` / `;` | Same | Same | End-of-line comments / `;` one-liners |
 
 Integers are exact at any size. Full-width symbols such as `！` `～` `？` `［］` work too.
+
+When something is wrong, you get `PURURURU!!` with the line number and the reason.
+
+```console
+$ usagi -e "TSUTSU URAURA; YAHA 3; PURIT"
+PURURURU!! (Line 2)
+Use ! instead of the digit 3. 3 is written !!!
+```
 
 ### 2. UsagiGo Arithmetic Tips
 - **Addition (`A + B`)**: `HA!HAHA~` → `HA + 1 + HAHA - 1` = **`HA + HAHA`**

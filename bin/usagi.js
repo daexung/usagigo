@@ -106,6 +106,7 @@ function runProgram(source, { stdin = null, readStdin = true } = {}) {
     }
     const lineHint = err.line ? ` ${ANSI.dim}(Line ${err.line})${ANSI.reset}` : '';
     console.error(`${ANSI.red}${err.message}${ANSI.reset}${lineHint}`);
+    if (err.hint) console.error(err.hint);
     process.exitCode = 1;
   }
 }
@@ -175,7 +176,7 @@ function startRepl(lang = 'ko') {
       try {
         execute(waiting);
       } catch (err) {
-        console.error(`${ANSI.red}${err.message}${ANSI.reset}`);
+        console.error(`${ANSI.red}${err.message}${ANSI.reset}${err.hint ? ` ${err.hint}` : ''}`);
       }
       waiting = null;
       setPrompt();
@@ -222,7 +223,7 @@ function startRepl(lang = 'ko') {
     try {
       execute(parseStatement(stmt, { dialect, line: 1 }));
     } catch (err) {
-      console.error(`${ANSI.red}${err.message}${ANSI.reset}`);
+      console.error(`${ANSI.red}${err.message}${ANSI.reset}${err.hint ? ` ${err.hint}` : ''}`);
     }
     if (!closed) rl.prompt();
   });

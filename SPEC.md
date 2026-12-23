@@ -11,6 +11,7 @@
   - The first non-empty, non-comment statement MUST be `쯔쯔 우라우라` (`ツツ ウラウラ` / `TSUTSU URAURA`).
   - The last non-empty, non-comment statement MUST be `뿌릿` (`プリッ` / `PURIT`).
   - Any violation of boundaries or statement grammar raises a `UsagiError` (`kind: 'syntax'`) with message `뿌루루루!!` (`プルルル!!` / `PURURURU!!`).
+  - The error also carries the line number and `hint`, a plain explanation in the language of the opening line.
 
 ## 2. Memory Model
 

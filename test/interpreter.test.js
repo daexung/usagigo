@@ -197,3 +197,28 @@ test('the Playground imports only names that the core exports', async () => {
   const core = await import('../src/index.js');
   for (const name of names) assert.ok(name in core, `${name} is not exported`);
 });
+
+test('syntax errors explain what is wrong', () => {
+  const cases = [
+    ['', 'start', 1], ['야하 !\n뿌릿', 'start', 1], ['쯔쯔 우라우라', 'end', 1], ['쯔쯔 우라우라\n야하 !', 'end', 2],
+    ['몰라 !!', 'command', 2, /몰라$/], ['야하 !a', 'symbol', 2, /a$/], ['푸루 3', 'digit', 2, /3/], ['푸루12', 'digit', 2, /12/],
+    ['야하 [!', 'bracket', 2], ['야하 !]', 'bracket', 2], ['야하 []', 'bracket', 2], ['푸루[] !', 'bracket', 2], ['푸루[[!] !', 'bracket', 2],
+    ['후웅 하 뿌릿', 'question', 2], ['후웅 하?', 'then', 2], ['우나', 'target', 2], ['후웅 하? 우나', 'target', 2],
+    ['우나 !!', 'loop', 2, /100,000/], ['야하 3\n몰라', 'digit', 2]
+  ];
+  for (const [body, reason, line, hint = /./] of cases) {
+    const whole = reason === 'start' || reason === 'end' ? body : `쯔쯔 우라우라\n${body}\n뿌릿`;
+    assert.throws(() => runUsagi(whole), (err) => {
+      assert.deepEqual([err.reason, err.line], [reason, line], whole);
+      assert.match(err.hint, hint);
+      return err instanceof UsagiError;
+    });
+  }
+});
+
+test('explanations follow the language of the opening line', () => {
+  const hintOf = (code) => { try { runUsagi(code); } catch (err) { return err.hint; } };
+  assert.match(hintOf('쯔쯔 우라우라 # ヤハ\nヤハ x\n뿌릿'), /글자/);
+  assert.match(hintOf('ツツ ウラウラ\nヤハ x\nプリッ'), /文字/);
+  assert.match(hintOf('TSUTSU URAURA\nYAHA x\nPURIT'), /character/);
+});
