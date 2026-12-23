@@ -13,30 +13,42 @@
   - Any violation of boundaries or statement grammar raises a `UsagiError` (`kind: 'syntax'`) with message `뿌루루루!!` (`プルルル!!` / `PURURURU!!`).
   - The error also carries the line number and `hint`, a plain explanation in the language of the opening line.
 
-## 2. Memory Model
+## 2. Variables
 
-- Memory consists of an unbounded map of signed integers $M: \mathbb{Z} \to \mathbb{Z}$, where every uninitialized cell defaults to $0$.
-- Integers are exact (arbitrary precision). An implementation may stop a program with a `UsagiError` (`kind: 'overflow'`) when a value grows too large; the reference implementation does so beyond $2^{1000000}$.
-- Direct variable names address positive indices $k \ge 1$ by repeating `루` / `ル` / `RU` $k$ times after `푸` / `プ` / `PU`, both for reads and for writes. For compatibility with v1.0, a read may also be written as `하` / `ハ` / `HA` repeated $k$ times.
-- Indirect addressing `[E]` evaluates expression $E$ to integer $i$ and reads/writes $M[i]$.
+- Variables are numbered and hold integers, positive or negative. A variable that was never set is `0`.
+- The number of `루` / `ル` / `RU` after `푸` / `プ` / `PU` is the variable number, both when storing and when reading: `푸루` is variable 1, `푸루루` is variable 2, and so on.
+- `[E]` picks a variable by a calculated number: `[!!!]` reads variable 3 and `푸루[!!!] !` stores 1 in it. This number may also be `0` or negative.
+- For compatibility with v1.0, reading a variable may also be written as `하` / `ハ` / `HA`, repeated as many times as the variable number.
+- Integers are exact at any size. An implementation may stop a program with a `UsagiError` (`kind: 'overflow'`) when a value grows too large; the reference implementation does so once a product is beyond 2 to the power of 1,000,000 (about 300,000 digits), in either direction.
 
 ## 3. Expressions (`E`)
 
-An expression `E` consists of one or more whitespace-separated **factors** $F_1, F_2, \dots, F_m$ ($m \ge 1$). An empty expression evaluates to $0$.
+These parts can appear in an expression:
 
-$$\text{eval}(F_1\ F_2\ \cdots\ F_m) = \prod_{j=1}^{m} \text{evalFactor}(F_j)$$
+| Part | Value |
+| :--- | :--- |
+| `!` | +1 |
+| `~` | -1 |
+| `푸루`, `푸루루`, ... | the value of variable 1, 2, ... |
+| `[E]` | the value of the variable whose number is `E` |
 
-Each factor $F$ is a concatenation of terms whose values are **summed**:
-- `!` $\rightarrow +1$
-- `~` $\rightarrow -1$
-- $\text{푸}\underbrace{\text{루}\cdots\text{루}}_{k}$ (or `プル…` / `PURU…`, or the v1.0 form `하…` / `ハ…` / `HA…`) $\rightarrow +M[k]$
-- `[E']` $\rightarrow +M[\text{eval}(E')]$
+1. Parts written together are **added**: `!!!` is 3, and `푸루!!` is variable 1 plus 2.
+2. Groups separated by spaces are then **multiplied**: `!! !!!` is 2 × 3 = 6. Spaces inside `[ ]` belong to the expression in the brackets.
+3. An empty expression is `0`.
 
-### Derived Arithmetic Idioms
-- **Addition ($A + B$)**: `푸루푸루루` $= M[1] + M[2]$
-- **Self-Addition ($2A$)**: `푸루푸루` $= M[1] + M[1]$ or `푸루 !!` $= M[1] \times 2$
-- **Negation ($-A$)**: `푸루 ~` $= M[1] \times (-1) = -M[1]$
-- **Subtraction ($A - B$)**: Store `푸루루루 푸루루 ~` ($M[3] = -M[2]$), then evaluate `푸루푸루루루` ($M[1] - M[2]$).
+Adding always comes before multiplying: `푸루! !!` is (variable 1 + 1) × 2.
+
+### Common calculations
+
+With A in `푸루` and B in `푸루루`:
+
+| Calculation | Code |
+| :--- | :--- |
+| A + B | `푸루푸루루` |
+| A × B | `푸루 푸루루` |
+| A × 2 | `푸루 !!` or `푸루푸루` |
+| -A | `푸루 ~` |
+| A - B | `푸루루루 푸루루 ~` stores -B in variable 3, then `푸루푸루루루` |
 
 ## 4. Statements
 
@@ -49,10 +61,10 @@ Each factor $F$ is a concatenation of terms whose values are **summed**:
 7. **Early Halt**: `뿌릿 E` — sets process exit code to `eval(E)` (0 if omitted) and halts immediately.
 8. **Text Output**: `우~라~ "text"` (`ウ〜ラ〜` / `U~RA~`) — writes the quoted text without a trailing newline. The text is closed by the same kind of quote that opened it, `"…"` or `“…”`, on the same line. `\n`, `\"` and `\\` are the escapes; any other backslash is literal.
 9. **Else**: `하아?하아? S` (`ハァ?ハァ?` / `HAA?HAA?`) — must follow an `후웅` statement, or an `하아?하아?` whose `S` is an `후웅` statement, with only blank or comment lines between. When the statement behind the condition(s) above ran, control skips every directly following `하아?하아?`; otherwise `S` is executed.
-10. **Loop**: `푸루야 E?` … `후운~` (`プルヤ` … `フーン〜` / `PURUYA` … `HUUN~`) — evaluates `E` before every pass and continues after `후운~` once it is $0$. `E` must not be empty.
+10. **Loop**: `푸루야 E?` … `후운~` (`プルヤ` … `フーン〜` / `PURUYA` … `HUUN~`) — evaluates `E` before every pass and continues after `후운~` once it is `0`. `E` must not be empty.
 11. **Break**: `우깃!!` (`ウギッ!!` / `UGI!!`) — continues after the innermost enclosing loop.
-12. **Function**: `먀아…` … `하!` (`ミャア…` … `ハ!` / `MYAA…` … `HA!`) — defines function $k$, where $k$ is the number of `아` / `ア` / `A` after `먀` / `ミャ` / `MYA`. Reaching the definition in normal flow skips the body. Each number may be defined once. `하!` behind a condition returns early.
-13. **Call**: `우라!` (`ウラ!` / `URA!`) with `우라` repeated $k$ times — runs function $k$, which may be defined anywhere in the program, then continues with the next statement. Recursion is allowed. Functions share all memory and take no arguments.
+12. **Function**: `먀아…` … `하!` (`ミャア…` … `ハ!` / `MYAA…` … `HA!`) — defines a function. Its number is the number of `아` / `ア` / `A` after `먀` / `ミャ` / `MYA`. Reaching the definition in normal flow skips the body. Each number may be defined once. `하!` behind a condition returns early.
+13. **Call**: `우라!` (`ウラ!` / `URA!`) — runs the function whose number is the number of `우라` / `ウラ` / `URA`. When it ends, the program continues with the statement after the call. The function may be defined anywhere in the program. Recursion is allowed. Functions share all memory and take no arguments.
 
 ### Blocks
 - The lines that open or close a loop or function must be statements of their own, not behind `후웅` or `하아?하아?`.
@@ -64,4 +76,4 @@ Each factor $F$ is a concatenation of terms whose values are **summed**:
 
 - Step counter increments on every executed non-empty statement. Exceeding `maxSteps` (default `100,000`) raises `UsagiError` (`kind: 'loop'`) with message `뿌루루루루루루루루루루루루루!!`.
 - Output written before an error is kept.
-- With unbounded integer registers, indirect addressing (`푸루[E]`, `[E]`), increment (`!`), decrement (`~`), and conditional zero-branching (`후웅 E? 우나 Target`), UsagiGo directly simulates a Minsky Register Machine / RAM machine and is therefore **Turing-complete** (up to configurable `maxSteps`).
+- UsagiGo is **Turing-complete**, meaning it can compute anything other programming languages can: numbers and variables are unlimited, `!` and `~` count up and down, and `후웅` and `우나` make decisions and repeat. The only practical limits are `maxSteps` and the size limit on numbers.
